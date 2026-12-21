@@ -23,7 +23,7 @@ public/                 Everything Netlify serves
   index.html            Sign-in page
   register.html, pending.html, forgot-password.html, auth-action.html, change-password.html   Account pages
   404.html
-  admin/ teacher/ student/   Role portals (guarded; sections are filled in from Phase 6)
+  admin/ teacher/ student/   Role portals (guarded; administrator portal complete, teacher and student portals from Phases 7–8)
   assets/               CSS (design tokens and components), Inter font, SVG icon sprite
   styleguide.html       Hidden component reference (fictional data)
   js/config/            Public Firebase web configuration

@@ -3,7 +3,8 @@ import { h } from '../core/dom.js';
 import { requireUser, signOutUser, startIdleTimer } from '../core/session.js';
 import { createRouter } from '../core/router.js';
 import { mountAppShell } from '../components/app-shell.js';
-import { emptyState, errorState } from '../components/states.js';
+import { emptyState, errorState, alertBox } from '../components/states.js';
+import { getSystem } from '../services/reference.js';
 import { passwordForm } from '../auth/password-form.js';
 
 /** Standard page header used by every view. */
@@ -55,6 +56,15 @@ export async function startPortal(cfg) {
     userMenu: [{ label: 'Change password', href: '#/settings/password', icon: 'key' }],
     onSignOut: () => signOutUser(),
   });
+  // Maintenance notice for teachers and pupils (set in Settings › System configuration).
+  if (profile.role !== 'admin') {
+    getSystem().then((sys) => {
+      if (sys?.maintenanceMode) {
+        ctx.shell.main.before(h('div', { class: 'maintenance-banner no-print' }, alertBox({ type: 'warning', title: 'Maintenance in progress',
+          message: 'The school is updating the system. Some pages may be unavailable for a short time.' })));
+      }
+    }).catch(() => {});
+  }
   // Paused while an exam is open (the exam page sets data-exam-active; Phase 9).
   startIdleTimer({ isPaused: () => document.documentElement.dataset.examActive === 'true' });
 

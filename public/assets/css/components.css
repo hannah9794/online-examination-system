@@ -216,6 +216,8 @@ a.stat:hover { border-color: var(--c-primary-muted); }
 /* Long checkbox lists inside dialogs (e.g. choosing pupils). */
 .checklist__items { display: grid; gap: var(--sp-1); max-height: 22rem; overflow-y: auto; padding: var(--sp-2); border: 1px solid var(--c-border); border-radius: var(--radius); }
 .picker-bar { max-width: 40rem; }
+.picker-bar:has(> .field + .field), .picker-bar:has(> div + div) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--sp-3); max-width: 48rem; }
+.print-only { display: none; }
 
 /* Details list in two columns (exam details) */
 @media (min-width: 640px) {
@@ -236,3 +238,37 @@ a.stat:hover { border-color: var(--c-primary-muted); }
 /* Compact editable table (grade bands) */
 .table--compact th, .table--compact td { padding: var(--sp-1) var(--sp-2); }
 .input--sm { height: var(--control-h-sm); padding: 0 var(--sp-2); min-width: 4.5rem; }
+
+/* Bar chart (one series; colour #0b7a5a validated for contrast on white) */
+.chart { margin: 0; --chart-label-w: 9rem; --chart-value-w: 3.5rem; --chart-bar: #0b7a5a; }
+.chart__plot { position: relative; padding: var(--sp-4) 0 var(--sp-2); }
+.chart__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.chart__row { display: grid; grid-template-columns: var(--chart-label-w) 1fr; align-items: center; min-height: 1.75rem; border-radius: var(--radius); }
+.chart__row:hover .chart__bar, .chart__row:focus-visible .chart__bar { filter: brightness(1.2); }
+.chart__row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.chart__label { font-size: var(--fs-sm); color: var(--c-text); padding-right: var(--sp-2); overflow-wrap: anywhere; }
+.chart__track { position: relative; height: 1.75rem; margin-right: var(--chart-value-w); border-left: 1px solid var(--c-border-strong); }
+.chart__bar { position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: 1rem; background: var(--chart-bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+.chart__value { position: absolute; top: 50%; transform: translateY(-50%); font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart__reference { position: absolute; top: var(--sp-3); bottom: 0; border-left: 1.5px dashed var(--c-text-muted); pointer-events: none; }
+.chart__reference-label { position: absolute; top: -0.9rem; left: 4px; font-size: var(--fs-xs); color: var(--c-text-muted); white-space: nowrap; }
+.chart__axis { display: grid; grid-template-columns: var(--chart-label-w) 1fr; font-size: var(--fs-xs); color: var(--c-text-muted); }
+.chart__ticks { position: relative; height: 1rem; margin-right: var(--chart-value-w); }
+.chart__tick { position: absolute; top: 0; transform: translateX(-50%); }
+.chart__tooltip { position: absolute; z-index: 5; display: grid; gap: 2px; min-width: 10rem; padding: var(--sp-2) var(--sp-3); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: var(--shadow-overlay); font-size: var(--fs-sm); pointer-events: none; }
+.chart__tooltip-meta { color: var(--c-text-muted); font-size: var(--fs-xs); }
+.chart__table { margin-top: var(--sp-3); font-size: var(--fs-sm); }
+.chart__table summary { cursor: pointer; color: var(--c-primary); }
+@media (max-width: 479px) { .chart { --chart-label-w: 5.5rem; } }
+@media print { .chart__bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .chart__table { display: none; } }
+
+/* Activity feed (dashboard) */
+.feed { list-style: none; margin: 0; padding: 0; display: grid; }
+.feed li { display: grid; gap: 2px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--c-border); font-size: var(--fs-sm); }
+.feed li:last-child { border-bottom: 0; }
+.feed__meta { color: var(--c-text-muted); font-size: var(--fs-xs); }
+.todo-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.todo-list li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--c-border); font-size: var(--fs-sm); }
+.todo-list li:last-child { border-bottom: 0; }
+.maintenance-banner { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }

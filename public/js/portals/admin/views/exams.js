@@ -23,9 +23,10 @@ const GRACE_MS = 60_000;
 
 /** Classes, subjects, terms and staff by id (for labels). */
 export async function lookups() {
-  const [classes, subjects, terms, staff] = await Promise.all([getAll('classes'), getAll('subjects'), getAll('terms'), listStaff()]);
+  const [classes, subjects, terms, staff, years] = await Promise.all([getAll('classes'), getAll('subjects'), getAll('terms'), listStaff(), getAll('academicYears')]);
   const m = (xs) => new Map(xs.map((x) => [x.id, x]));
-  return { classes: m(classes), subjects: m(subjects), terms: m(terms), staff: m(staff) };
+  const yearLabels = new Map(years.map((y) => [y.id, y.label]));
+  return { classes: m(classes), subjects: m(subjects), terms: m(terms), staff: m(staff), termLabel: (t) => `${t.name} (${yearLabels.get(t.yearId) ?? t.yearId})` };
 }
 
 const STATUS_TONE = { submitted: 'pending', approved: 'approved', scheduled: 'scheduled', rejected: 'returned', closed: 'closed', archived: 'archived', draft: 'draft' };
@@ -232,7 +233,7 @@ export function examDetailRoute(ctx) {
           h('section', { class: 'panel' }, h('div', { class: 'panel__header' }, h('h2', { class: 'panel__title' }, 'Details')),
             h('div', { class: 'panel__body' }, h('dl', { class: 'details-list details-list--columns' },
               dl('Status', examStatusBadge(exam)), dl('Results', resultBadge(exam)),
-              dl('Teacher', L.staff.get(exam.ownerUid)?.displayName), dl('Term', t ? `${t.name} (${t.yearId})` : exam.termId),
+              dl('Teacher', L.staff.get(exam.ownerUid)?.displayName), dl('Term', t ? L.termLabel(t) : exam.termId),
               dl('Duration', `${exam.durationMinutes} minutes`), dl('Questions', `${exam.questionCount} (${plural(exam.totalMarks, 'mark')})`),
               dl('Window', windowText(exam)), dl('Proposed by teacher', exam.proposedStartsAt ? formatDateTime(exam.proposedStartsAt) : null),
               dl('Pupils', exam.studentIds ? `${exam.studentIds.length} selected pupils` : 'Whole class'),

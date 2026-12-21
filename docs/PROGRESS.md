@@ -8,8 +8,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 2. Project structure and Firebase configuration | Completed — approved by the project owner |
 | 3. Database architecture and security rules | Completed in the emulator — approved by the project owner; deployment to the real project pending |
 | 4. Shared design system | Completed — approved by the project owner |
-| 5. Authentication | Completed in the emulator — awaiting owner review |
-| 6. Administrator portal | Not started |
+| 5. Authentication | Completed in the emulator — approved by the project owner |
+| 6. Administrator portal | Completed in the emulator — awaiting owner review |
 | 7. Teacher portal | Not started |
 | 8. Student portal | Not started |
 | 9. Examination engine | Not started |
@@ -286,9 +286,8 @@ Each was caught by the intended test (S1, S5 and published-results respectively)
 - Owner actions that need your Firebase console:
   - promote your own account to administrator (PROJECT_PLAN §6.3);
   - set the custom email action URL to `https://<site>.netlify.app/auth-action.html` (Phase 12).
-- Admin creation of pupil username logins, and "re-provision login" for forgotten pupil passwords, are built with Users › Students in Phase 6.
-- Everything except approvals, setup and password is still a placeholder in each portal (Phases 6–10).
-- Maintenance mode (`settings/system.maintenanceMode`) is stored but not yet enforced. It is planned with System configuration in Phase 6.
+- ~~Admin creation of pupil username logins and "re-provision login"~~ — done in Phase 6 (Users › Students).
+- ~~Maintenance mode~~ — Phase 6 adds the switch and a notice for teachers and pupils (see Phase 6).
 
 ### Known issues / notes
 
@@ -296,3 +295,142 @@ Each was caught by the intended test (S1, S5 and published-results respectively)
 - With the default session-only sign-in, opening a portal in a new browser tab asks the user to sign in again. This is intentional for shared school computers.
 - The test runs reach only the emulators. Behaviour against the real Firebase project (email delivery, authorised domains) is verified in Phases 12–13.
 
+
+## Phase 6 — Administrator portal
+
+Every page of the administrator navigation now works against Firestore. Nothing is simulated.
+Placeholders remain only in the teacher and student portals (Phases 7–8).
+
+### Completed
+
+**Users**
+- **Students:** list with search, class and status filters and pagination; add a pupil (record plus current-year enrolment); edit; suspend, withdraw or reactivate (the login is suspended or restored too, audited).
+- **Pupil logins:** "Create login" gives the pupil a username such as `BS-2026-0001` and a temporary password shown once (copy button), with a forced change at first sign-in. "Replace login" for a forgotten password disables the old login and issues `BS-2026-0001-R2`, audited.
+- **Teachers:** list, add a teacher with a temporary password, edit, suspend and reactivate (audited).
+- **Account approvals:** from Phase 5.
+
+**Academics**
+- Classes, subjects, academic years and terms: add, edit, and delete only when nothing refers to the record (a class with pupils cannot be deleted).
+- Set the current academic year and term (audited change of `settings/system`).
+- **Enrolments:** enrol pupils into a class for a year, move pupils between classes (the pupil record and login follow, audited), and complete or withdraw enrolments.
+- **Teacher assignments:** assign a teacher to a class and subject, then activate, deactivate or remove the assignment. The teacher's `assignedClassIds`/`assignedSubjectIds` are recomputed and audited.
+
+**Examinations**
+- Five lists: Manage, Approvals, Schedule, Live monitoring and History, each with search, status and type filters and pagination.
+- **Examination page:**
+  - details and instructions;
+  - a staff-only preview of the paper with the correct answers, accepted answers and marking guides;
+  - actions that depend on the status: approve; approve and schedule (Ghana time, and the window must be at least as long as the exam); reschedule; unschedule; return to the teacher with a required note; close early; close; archive; delete a draft or returned exam together with its paper and answer key.
+  - Every decision is audited, and the rules enforce the allowed status steps.
+- **Live monitoring:**
+  - a real-time list of the class with each pupil's status, questions answered, last save, time left and how often they left the page;
+  - "Close attempt" appears only after a pupil's own deadline has passed. The answers saved so far are kept for marking. The rules refuse it any earlier.
+
+**Results**
+- **Result approvals and publication lists.**
+- **Results page for one examination:**
+  - average, highest/lowest and pass-rate figures;
+  - approve, or return to the teacher with a note;
+  - correct a mark (the reason is recorded in the audit log, and the total, percentage and grade are recalculated with the exam's grading scheme);
+  - publish, optionally releasing the correct answers; release or hide answers later; unpublish;
+  - CSV export.
+- **Grading schemes:** add, edit and delete with a band editor. Bands must cover 0–100 with no gap or overlap. A scheme used by an examination cannot be deleted.
+
+**Dashboard**
+- Totals: active pupils, active teachers, examinations open now, and work waiting for the administrator. Counts use server-side aggregation, one cheap read each.
+- Lists of pending decisions and open examinations, with links.
+- **Performance overview:** average score by class for the current term, from approved and published results; absent pupils are excluded. It is a single-colour ranked bar chart with a 50% pass-mark line, a tooltip on hover and keyboard focus, and a "Show as table" view. The bar colour was checked with the data-visualisation palette validator for contrast on white.
+- Recent activity from the audit log.
+
+**Reports (D7: CSV and print)**
+- **Student performance:** all results of one pupil.
+- **Class performance:** each pupil's percentage per examination, average and position, by term.
+- **Examination reports:** sat, absent, average, median, highest, lowest and pass rate for every examination with results.
+- Each report has "Download CSV" (cells that could start a spreadsheet formula are made safe) and "Print". The printed page has a school heading and hides the navigation; use "Save as PDF" in the browser for a PDF.
+- **Audit logs:** newest first, filtered by record type or by person, with real cursor pagination (Firestore `startAfter`), and the current page as CSV. Entries cannot be edited or deleted (rules).
+
+**Announcements (new navigation item, decision D12)**
+- Post to everyone, to all teachers or all pupils, or to one class, with an optional end date; delete.
+- The rules decide who can read each announcement: a Basic 4 pupil cannot read a Basic 6 announcement.
+- Showing announcements on teacher and pupil dashboards is part of Phases 7–8.
+- **Note for the owner:** the approved navigation had no Announcements item for administrators. One top-level item was added because D12 gives administrators this function. Please confirm this is acceptable.
+
+**Settings**
+- **School information:** name, motto, address, district, region, phone and email (audited).
+- **System configuration:** allow account requests (enforced by the rules: requests are refused when off), autosave interval (stored now and used by the examination page in Phase 9), and maintenance mode. Every change is audited.
+- **Maintenance mode** shows a notice on every teacher and pupil page; administrators are not affected. It does not yet block examinations (Phase 9 will decide whether it should).
+- **Data export and recovery (D8):**
+  - "Download full export (JSON)" covers all 19 collections the administrator can read. Timestamps are kept, and the export is audited. A warning explains that the file contains personal data and answer keys.
+  - "Restore" accepts only a BSEMS export file. Every record is checked against the same constraints as the Security Rules, and a summary of new, replaced and rejected records is shown before anything is written.
+  - Only classes, subjects, academic years, terms, grading schemes and questions can be restored. Accounts, pupils, examinations, attempts and results are never overwritten.
+  - Restored questions that no longer exist are added to the administrator's own bank (the rules make the creator the owner). The restore is audited.
+- **Profile:** name and phone.
+- **Password:** from Phase 5.
+
+**Code added**
+- core: `csv.js`, `temp-password.js` and `grading.js` (unit-tested); Ghana-time helpers in `format.js`.
+- components: `list-view.js`, `form-dialog.js` and `bar-chart.js`.
+- services: `reference.js`, `provision.js`, `academics.js`, `people.js`, `exams.js` and `admin-data.js`.
+- views (`portals/admin/views/`): `academics`, `placement`, `people`, `exams`, `results`, `dashboard`, `reports`, `settings` and `announcements`.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **65 / 65 passed** (10 new: CSV safety, temporary passwords, grade bands, statistics, rescoring) |
+| Security Rules | `npm run test:rules` | **78 / 78 passed** (rules unchanged in Phase 6) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **81 / 81 passed** (30 new for Phase 6) |
+| Secret scan | `npm run check:secrets` | **Passed** (126 files) |
+
+**What the Phase 6 end-to-end tests cover** (real browser, real rules, fictional data):
+- **Users and Academics (15 tests):**
+  - class, subject, year and term management, including duplicate and in-use protection;
+  - enrolment and class moves;
+  - teacher assignments updating the teacher's access;
+  - adding pupils and teachers with logins, then signing in with the temporary password;
+  - replacement logins, where the old password stops working;
+  - suspension locking the pupil's login;
+  - search, filters and pagination;
+  - axe checks.
+- **Examinations and Results (7 tests):**
+  - approve and schedule, including refusing a window that is too short and checking the stored time is Ghana time;
+  - unschedule;
+  - return with a required note, then delete;
+  - the rules refuse deleting a scheduled exam;
+  - closing an expired attempt with its answers kept, then closing and archiving the exam;
+  - mark correction: a total above the maximum is refused, and the audit entry is written;
+  - approve, then publish with answers;
+  - a pupil can read their own result only after publication, never another pupil's, and not after it is unpublished;
+  - CSV contents;
+  - grading-band validation and protection of schemes in use;
+  - axe checks.
+- **Dashboard, Reports and Settings (8 tests):**
+  - dashboard counts against the seeded data;
+  - the chart value (58.0%) and its tooltip and table;
+  - class, student and exam reports with checked CSV contents;
+  - school and system settings saved and audited;
+  - turning off account requests makes the server refuse a new request;
+  - a teacher sees the maintenance notice;
+  - profile changes;
+  - announcement audience rules;
+  - audit-log filter and Next/Previous paging;
+  - full export, then a restore that applies valid reference data, rejects an invalid class and ignores a tampered result;
+  - a file that is not an export is refused;
+  - axe checks.
+
+**Real bugs found and fixed while testing:**
+- The replacement username was unreadable; it now uses `-R2`, `-R3`.
+- A validation error was logged as a console error.
+- The chart's reference line and ticks did not line up with the bars. Found by looking at screenshots; the layout now uses exact positions.
+
+### Pending
+
+- Teacher portal (Phase 7) and student portal (Phase 8), including showing announcements on their dashboards.
+- The examination engine (Phase 9) will use the autosave interval and the exam-active hook.
+- The owner actions listed under Phase 5 still apply (Firebase project, rules deployment, admin promotion).
+
+### Known issues / notes
+
+- Reports and the dashboard load the relevant collections whole. That is fine for one school (hundreds of pupils) on the free plan, but not designed for thousands of records.
+- The JSON export is a snapshot made in the browser. Keep it on a protected school device; it cannot restore accounts or results by design (D8).
+- The bar chart has no dark-mode variant, because BSEMS has a single light theme.

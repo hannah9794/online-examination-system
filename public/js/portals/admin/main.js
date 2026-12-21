@@ -1,11 +1,15 @@
 // Administrator portal entry point.
-import { startPortal, placeholder, passwordRoute } from '../portal.js';
+import { startPortal, passwordRoute } from '../portal.js';
 import { runSetupIfNeeded } from './views/setup.js';
 import { approvalsRoute } from './views/approvals.js';
 import { classesRoute, subjectsRoute, yearsRoute, termsRoute } from './views/academics.js';
 import { enrolmentsRoute, assignmentsRoute } from './views/placement.js';
 import { studentsRoute, teachersRoute } from './views/people.js';
 import { manageRoute, approvalsRoute as examApprovalsRoute, scheduleRoute, liveRoute, historyRoute, examDetailRoute, monitorRoute } from './views/exams.js';
+import { dashboardRoute } from './views/dashboard.js';
+import { studentReportRoute, classReportRoute, examReportRoute, auditRoute } from './views/reports.js';
+import { schoolRoute, systemRoute, dataRoute, profileRoute } from './views/settings.js';
+import { announcementsRoute } from './views/announcements.js';
 import { resultApprovalsRoute, examResultsRoute, gradingRoute, publicationRoute } from './views/results.js';
 
 const NAV = [
@@ -25,12 +29,11 @@ const NAV = [
   { id: 'reports', label: 'Reports', icon: 'reports', children: [
     { label: 'Student performance', href: '#/reports/students' }, { label: 'Class performance', href: '#/reports/classes' },
     { label: 'Examination reports', href: '#/reports/exams' }, { label: 'Audit logs', href: '#/reports/audit' }] },
+  { id: 'announcements', label: 'Announcements', icon: 'bell', href: '#/announcements' },
   { id: 'settings', label: 'Settings', icon: 'settings', children: [
     { label: 'School information', href: '#/settings/school' }, { label: 'System configuration', href: '#/settings/system' },
     { label: 'Data export and recovery', href: '#/settings/data' }, { label: 'Profile', href: '#/settings/profile' }, { label: 'Password', href: '#/settings/password' }] },
 ];
-
-const P6 = (title, desc) => placeholder(title, 6, desc);
 
 startPortal({
   role: 'admin',
@@ -39,7 +42,7 @@ startPortal({
   defaultPath: '/dashboard',
   beforeStart: runSetupIfNeeded,
   routes: (ctx) => ({
-    '/dashboard': P6('Dashboard', 'School-wide totals, active examinations, pending approvals and recent activity.'),
+    '/dashboard': dashboardRoute(ctx),
     '/users/students': studentsRoute(ctx),
     '/users/teachers': teachersRoute(ctx),
     '/users/approvals': approvalsRoute(ctx),
@@ -60,14 +63,15 @@ startPortal({
     '/results/exam/:id': examResultsRoute(ctx),
     '/results/grading': gradingRoute(ctx),
     '/results/publication': publicationRoute(ctx),
-    '/reports/students': P6('Student performance'),
-    '/reports/classes': P6('Class performance'),
-    '/reports/exams': P6('Examination reports'),
-    '/reports/audit': P6('Audit logs'),
-    '/settings/school': P6('School information'),
-    '/settings/system': P6('System configuration'),
-    '/settings/data': P6('Data export and recovery'),
-    '/settings/profile': P6('Profile'),
+    '/reports/students': studentReportRoute(ctx),
+    '/reports/classes': classReportRoute(ctx),
+    '/reports/exams': examReportRoute(ctx),
+    '/reports/audit': auditRoute(ctx),
+    '/announcements': announcementsRoute(ctx),
+    '/settings/school': schoolRoute(ctx),
+    '/settings/system': systemRoute(ctx),
+    '/settings/data': dataRoute(ctx),
+    '/settings/profile': profileRoute(ctx),
     '/settings/password': passwordRoute(ctx),
   }),
 });
