@@ -5,9 +5,12 @@ import { doc, getDocFromServer } from '../core/sdk/firestore.js';
 
 const statusEl = document.getElementById('connection-status');
 
+const TONES = { success: 'alert--success', warning: 'alert--warning', error: 'alert--error' };
+
 function show(state, text) {
   statusEl.dataset.state = state;
-  statusEl.textContent = text;
+  statusEl.className = `alert ${TONES[state] ?? 'alert--info'}`;
+  statusEl.replaceChildren(Object.assign(document.createElement('div'), { className: 'alert__body', textContent: text }));
 }
 
 async function checkConnection() {

@@ -6,8 +6,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 |---|---|
 | 1. Architecture and planning | Completed — plan approved by the project owner (decisions D1–D16 accepted with recommended defaults) |
 | 2. Project structure and Firebase configuration | Completed — approved by the project owner |
-| 3. Database architecture and security rules | Completed in the emulator — awaiting owner review; deployment to the real project pending |
-| 4. Shared design system | Not started |
+| 3. Database architecture and security rules | Completed in the emulator — approved by the project owner; deployment to the real project pending |
+| 4. Shared design system | Completed — awaiting owner review |
 | 5. Authentication | Not started |
 | 6. Administrator portal | Not started |
 | 7. Teacher portal | Not started |
@@ -135,3 +135,55 @@ Each was caught by the intended test (S1, S5 and published-results respectively)
 - Residual risks the rules cannot cover are listed in `docs/DATA_MODEL.md` §5. For example, the exam builder must strip answers from the paper; this will be unit-tested in Phase 7.
 - The grading bands in the seed data are **fictional examples** (decision D6). Replace them with the school's official bands through the admin portal (Phase 6).
 - The temporary home page now reads the public `settings/school` document to confirm the connection, instead of relying on a refused read.
+
+---
+
+## Phase 4 — Shared design system
+
+### Completed
+
+- **CSS:**
+  - `tokens.css`: colours, type, spacing, layout, plus the student-portal sizing
+  - `base.css`, `layout.css`: app shell, sidebar, top bar, responsive drawer and rail, page structure, public pages
+  - `components.css`, `utilities.css`, `print.css`
+- **Fonts and icons:**
+  - Inter self-hosted (OFL licence included), covering Ghanaian-language letters
+  - 57 original SVG icons in one sprite
+- **JavaScript:**
+  - `core/dom.js`: safe `h()` builder that refuses `innerHTML`
+  - `core/validate.js`, `core/format.js`
+  - components: app shell, form fields and `createForm`, data table, toolbar, pagination, dialog and confirm, toast, states and badges, stat card
+- **Pages:**
+  - hidden `/styleguide.html`, showing every component with fictional data
+  - home and 404 pages restyled with the design system
+- **Documentation:** `docs/DESIGN_SYSTEM.md`.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit (incl. 32 colour-contrast checks, validators, formatters) | `npm run test:unit` | **51 / 51 passed** |
+| End-to-end (Chromium) | `npm run test:e2e` | **28 / 28 passed** (19 new for Phase 4) |
+| Security Rules | `npm run test:rules` | **78 / 78 passed** (unchanged) |
+| Secret scan | `npm run check:secrets` | **Passed** |
+
+**What the Phase 4 end-to-end tests cover:**
+- layouts at 360, 768 and 1280 px, with no horizontal overflow and the correct navigation mode;
+- keyboard-only use of the skip link, navigation groups, sidebar collapse (remembered), mobile drawer (focus moves in, page inert, Escape restores focus), table sorting, search, filters and pagination, form validation (error summary, focus on first invalid field, `aria-describedby`), dialogs (Cancel focused for destructive actions, Escape, focus return), toasts and the user menu;
+- student sizing (44 px targets, 17 px text);
+- axe-core in 8 states, with no serious or critical violations;
+- no console errors or CSP violations.
+
+**Real bug found and fixed by the tests:** sorting a table rebuilt its header and lost keyboard focus, so a second key press did nothing. Focus now stays on the sort button.
+
+**axe sanity check:** an unlabelled input and a nameless button were injected deliberately, and axe reported both. This confirms the "no violations" results are meaningful.
+
+### Pending
+
+- SVG charts are deferred to Phase 6, where the dashboards use them. The plan listed them as a shared component.
+- Manual screen-reader testing (NVDA/VoiceOver) and real-device checks are scheduled for Phase 11. Firefox/WebKit runs are also scheduled for Phase 11, if those browsers can be installed in the test environment.
+
+### Known issues / notes
+
+- Two token values were darkened after the contrast check: the input border (2.47:1 → over 3:1, WCAG 1.4.11) and the disabled text (4.09:1 → over 4.5:1).
+

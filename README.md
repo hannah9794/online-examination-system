@@ -2,7 +2,7 @@
 
 An online examination system for basic schools in Ghana (Basic 1 to Basic 9), built as an academic project. Administrators, teachers and students each get their own portal for managing classes, setting and taking examinations, marking, and publishing results.
 
-> **Status:** in development. Phases 1–3 (plan, project structure, database and security rules) are complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
+> **Status:** in development. Phases 1–4 (plan, project structure, database and security rules, design system) are complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
 
 ## Technology
 
@@ -23,11 +23,13 @@ public/                 Everything Netlify serves
   index.html            Home page (temporary; becomes the login page in Phase 5)
   404.html
   admin/ teacher/ student/   Portal shells (from Phase 6 onwards)
-  assets/               CSS, fonts, icons, images
+  assets/               CSS (design tokens and components), Inter font, SVG icon sprite
+  styleguide.html       Hidden component reference (fictional data)
   js/config/            Public Firebase web configuration
   js/core/              Firebase initialisation, SDK wrappers, shared utilities
   js/pages/             Scripts for standalone pages
-  js/components/ services/ portals/ exam/   Filled in later phases
+  js/components/        Shared UI: app shell, tables, forms, dialogs, toasts, states
+  js/services/ portals/ exam/   Filled in later phases
   _headers _redirects   Netlify security headers and redirects
 firestore.rules         Firestore Security Rules (see docs/DATA_MODEL.md)
 firestore.indexes.json  Firestore composite indexes
@@ -74,7 +76,7 @@ docs/                   Progress log and academic documentation
 
    It prints demo sign-ins. They exist **only in the local emulator** and use the password `Demo-pass-2026`. The seeded data includes an admin, three teachers, 18 students in Basic 4, 6 and 9, a pending account request, and a Basic 6 Mathematics test that is open for three hours from the moment of seeding.
 
-5. Open http://127.0.0.1:5173/.
+5. Open http://127.0.0.1:5173/. The component style guide is at http://127.0.0.1:5173/styleguide.html (see [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)).
 
 When the site runs on `localhost` or `127.0.0.1`, it **always uses the emulators** (project `demo-bsems`). A local session can never read or change the real database.
 

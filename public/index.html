@@ -6,15 +6,23 @@
   <title>BSEMS — Basic School Examination Management System</title>
   <meta name="description" content="Online examination system for basic schools (Basic 1 to Basic 9).">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/utilities.css">
   <script type="module" src="/js/pages/home.js"></script>
 </head>
 <body>
-  <header class="brand-bar">BSEMS</header>
-  <main class="page" id="main">
-    <h1>Basic School Examination Management System</h1>
-    <p>The application is being built. Sign-in will be available in a later phase.</p>
-    <p class="status" id="connection-status" role="status" aria-live="polite" data-state="pending">Checking connection to Firebase…</p>
+  <main class="public" id="main">
+    <div class="public__card">
+      <a class="public__brand" href="/"><img src="/assets/img/favicon.svg" alt=""><span>BSEMS<small>Basic School Examination Management System</small></span></a>
+      <h1>Coming soon</h1>
+      <p class="text-muted mt-2">The application is being built. Sign-in will be available in a later phase.</p>
+      <div class="alert alert--info" id="connection-status" role="status" aria-live="polite" data-state="pending">
+        <div class="alert__body">Checking connection to Firebase…</div>
+      </div>
+    </div>
   </main>
 </body>
 </html>

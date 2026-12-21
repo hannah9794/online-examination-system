@@ -1,0 +1,11 @@
+/* Small, predictable helpers. Prefer components; use these sparingly. */
+.text-muted { color: var(--c-text-muted); }
+.text-sm { font-size: var(--fs-sm); }
+.text-right { text-align: right; }
+.text-nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabular { font-variant-numeric: tabular-nums; }
+.fw-semibold { font-weight: var(--fw-semibold); }
+.mt-0 { margin-top: 0; } .mt-2 { margin-top: var(--sp-2); } .mt-4 { margin-top: var(--sp-4); } .mt-5 { margin-top: var(--sp-5); }
+.mb-0 { margin-bottom: 0; } .mb-2 { margin-bottom: var(--sp-2); } .mb-4 { margin-bottom: var(--sp-4); } .mb-5 { margin-bottom: var(--sp-5); }
+.w-full { width: 100%; }
