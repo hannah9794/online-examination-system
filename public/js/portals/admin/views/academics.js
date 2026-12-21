@@ -28,7 +28,7 @@ const idField = (label, value, hint) => field({
 });
 
 /** A group of checkboxes behaving like a form field (value = array of numbers). */
-function levelsField(selected = []) {
+export function levelsField(selected = []) {
   const id = uid('levels');
   const boxes = LEVELS.map((l) => h('input', { type: 'checkbox', value: l.value, checked: selected.includes(Number(l.value)) }));
   const error = h('p', { class: 'field__error', id: `${id}-error`, hidden: true });

@@ -5,6 +5,8 @@ import { approvalsRoute } from './views/approvals.js';
 import { classesRoute, subjectsRoute, yearsRoute, termsRoute } from './views/academics.js';
 import { enrolmentsRoute, assignmentsRoute } from './views/placement.js';
 import { studentsRoute, teachersRoute } from './views/people.js';
+import { manageRoute, approvalsRoute as examApprovalsRoute, scheduleRoute, liveRoute, historyRoute, examDetailRoute, monitorRoute } from './views/exams.js';
+import { resultApprovalsRoute, examResultsRoute, gradingRoute, publicationRoute } from './views/results.js';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
@@ -47,14 +49,17 @@ startPortal({
     '/academics/terms': termsRoute(ctx),
     '/academics/enrolments': enrolmentsRoute(ctx),
     '/academics/assignments': assignmentsRoute(ctx),
-    '/exams/manage': P6('Manage examinations'),
-    '/exams/approvals': P6('Examination approvals'),
-    '/exams/schedule': P6('Examination schedule'),
-    '/exams/live': P6('Live monitoring'),
-    '/exams/history': P6('Examination history'),
-    '/results/approvals': P6('Result approvals'),
-    '/results/grading': P6('Grading schemes'),
-    '/results/publication': P6('Result publication'),
+    '/exams/manage': manageRoute(ctx),
+    '/exams/approvals': examApprovalsRoute(ctx),
+    '/exams/schedule': scheduleRoute(ctx),
+    '/exams/live': liveRoute(ctx),
+    '/exams/live/:id': monitorRoute(ctx),
+    '/exams/history': historyRoute(ctx),
+    '/exams/view/:id': examDetailRoute(ctx),
+    '/results/approvals': resultApprovalsRoute(ctx),
+    '/results/exam/:id': examResultsRoute(ctx),
+    '/results/grading': gradingRoute(ctx),
+    '/results/publication': publicationRoute(ctx),
     '/reports/students': P6('Student performance'),
     '/reports/classes': P6('Class performance'),
     '/reports/exams': P6('Examination reports'),

@@ -216,3 +216,23 @@ a.stat:hover { border-color: var(--c-primary-muted); }
 /* Long checkbox lists inside dialogs (e.g. choosing pupils). */
 .checklist__items { display: grid; gap: var(--sp-1); max-height: 22rem; overflow-y: auto; padding: var(--sp-2); border: 1px solid var(--c-border); border-radius: var(--radius); }
 .picker-bar { max-width: 40rem; }
+
+/* Details list in two columns (exam details) */
+@media (min-width: 640px) {
+  .details-list--columns { grid-template-columns: max-content 1fr; column-gap: var(--sp-4); }
+}
+.pre-line { white-space: pre-line; margin: 0; }
+
+/* Question paper preview (admin and teacher) */
+.question-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.question-preview { border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); background: var(--c-surface); }
+.question-preview__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.question-preview__stem { margin: 0 0 var(--sp-2); white-space: pre-line; }
+.question-preview__img { display: block; max-width: min(100%, 28rem); height: auto; border: 1px solid var(--c-border); margin-bottom: var(--sp-2); }
+.question-preview__options { margin: 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-1); font-size: var(--fs-sm); }
+.question-preview__options li.is-correct { color: var(--c-success); font-weight: var(--fw-semibold); }
+.question-preview__answer { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--c-success); }
+
+/* Compact editable table (grade bands) */
+.table--compact th, .table--compact td { padding: var(--sp-1) var(--sp-2); }
+.input--sm { height: var(--control-h-sm); padding: 0 var(--sp-2); min-width: 4.5rem; }

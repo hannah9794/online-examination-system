@@ -59,3 +59,18 @@ export function initials(name) {
 }
 
 export const ROLE_LABELS = { admin: 'Administrator', teacher: 'Teacher', student: 'Student' };
+
+/**
+ * Ghana uses GMT all year (UTC+0, no daylight saving), so a <input type="datetime-local"> value
+ * is read and written as UTC. These keep the conversion explicit whatever the device's zone.
+ */
+export function toAccraInput(v) {
+  const d = toDate(v);
+  return d ? d.toISOString().slice(0, 16) : '';
+}
+
+export function fromAccraInput(s) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s ?? '')) return null;
+  const d = new Date(`${s}:00Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
