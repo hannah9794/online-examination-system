@@ -12,8 +12,10 @@ test('composite indexes are well-formed and refer to real collections', () => {
     assert.ok(COLLECTIONS.has(ix.collectionGroup), ix.collectionGroup);
     assert.equal(ix.queryScope, 'COLLECTION');
     assert.ok(ix.fields.length >= 2, 'a composite index needs at least two fields');
-    for (const f of ix.fields) assert.ok(['ASCENDING', 'DESCENDING'].includes(f.order));
-    const key = ix.collectionGroup + ':' + ix.fields.map((f) => f.fieldPath + f.order).join(',');
+    // Each field is ordered, or (at most one per index) an array-contains field.
+    for (const f of ix.fields) assert.ok(['ASCENDING', 'DESCENDING'].includes(f.order) || (f.order === undefined && f.arrayConfig === 'CONTAINS'), JSON.stringify(f));
+    assert.ok(ix.fields.filter((f) => f.arrayConfig).length <= 1, 'one array-contains field per index');
+    const key = ix.collectionGroup + ':' + ix.fields.map((f) => f.fieldPath + (f.order ?? f.arrayConfig)).join(',');
     assert.ok(!seen.has(key), `duplicate index ${key}`);
     seen.add(key);
   }

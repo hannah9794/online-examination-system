@@ -1,5 +1,6 @@
 // Exam lifecycle: create → submit → approve/schedule → close, and paper/key protection (S2, S7).
 import { test, beforeEach, after } from 'node:test';
+import assert from 'node:assert/strict';
 import { assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, serverTimestamp } from 'firebase/firestore';
 import { reset, cleanup, as, auditedBatch, EXAMS, fromNow, MIN } from './fixture.js';
@@ -91,8 +92,23 @@ test('students see their class’s scheduled exams only (metadata)', async () =>
   await assertSucceeds(getDoc(doc(s1, 'exams', 'future')));
   await assertFails(getDoc(doc(s1, 'exams', 'draft')));
   await assertFails(getDoc(doc(s1, 'exams', 'otherClass')));
-  await assertSucceeds(getDocs(query(collection(s1, 'exams'), where('classId', '==', 'b6a'), where('status', '==', 'scheduled'))));
+  await assertSucceeds(getDocs(query(collection(s1, 'exams'), where('classId', '==', 'b6a'), where('status', '==', 'scheduled'), where('studentIds', '==', null))));
   await assertFails(getDocs(query(collection(s1, 'exams'), where('classId', '==', 'b6a'))));
+});
+
+test('students see a subset exam only when they are in it; lists must say so', async () => {
+  const s1 = await as('s1');
+  const s2 = await as('s2');
+  await assertFails(getDoc(doc(s1, 'exams', 'subset')));
+  await assertSucceeds(getDoc(doc(s2, 'exams', 'subset')));
+  const base = (db) => [collection(db, 'exams'), where('classId', '==', 'b6a'), where('status', 'in', ['scheduled', 'closed', 'archived'])];
+  await assertFails(getDocs(query(...base(s1))));
+  const whole = await assertSucceeds(getDocs(query(...base(s1), where('studentIds', '==', null))));
+  assert.ok(!whole.docs.some((d) => d.id === 'subset'));
+  await assertSucceeds(getDocs(query(...base(s1), where('studentIds', 'array-contains', 'BS-0001'))));
+  const mine = await assertSucceeds(getDocs(query(...base(s2), where('studentIds', 'array-contains', 'BS-0002'))));
+  assert.deepEqual(mine.docs.map((d) => d.id), ['subset']);
+  await assertFails(getDocs(query(...base(s1), where('studentIds', 'array-contains', 'BS-0002'))));
 });
 
 test('S2/S7: students cannot read papers or answer keys before starting an attempt', async () => {

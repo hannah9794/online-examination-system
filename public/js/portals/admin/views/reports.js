@@ -63,11 +63,15 @@ export function studentReportRoute() {
         render(studentBox, picker('Pupil', list.map((s) => ({ value: s.id, label: `${fullName(s)} (${s.id})` })), studentId, (v) => { studentId = v; draw(); }, { all: 'Choose a pupil' }).el);
       }
 
+      let drawSeq = 0; // only the latest choice is drawn, even if an older load finishes later
       async function draw() {
+        const seq = ++drawSeq;
         if (!studentId) { render(out); return; }
         render(out, loadingState());
         const student = students.find((s) => s.id === studentId);
-        const rows = (await listStudentResults(studentId))
+        const loaded = await listStudentResults(studentId);
+        if (seq !== drawSeq) return;
+        const rows = loaded
           .map((r) => ({ ...r, exam: examMap.get(r.examId) }))
           .sort((a, b) => (b.exam?.startsAt?.toMillis?.() ?? 0) - (a.exam?.startsAt?.toMillis?.() ?? 0));
         const s = summarise(rows.filter((r) => !r.absent).map((r) => r.percentage));
@@ -92,8 +96,10 @@ export function studentReportRoute() {
           { label: 'Term', value: term }, { label: 'Score', value: (r) => r.totalScore }, { label: 'Out of', value: (r) => r.maxScore },
           { label: 'Percentage', value: (r) => r.percentage }, { label: 'Grade', value: (r) => r.grade }, { label: 'Absent', value: (r) => (r.absent ? 'yes' : 'no') },
           { label: 'Published', value: (r) => (r.published ? 'yes' : 'no') }]));
+        const headingS = await printHeading('Student performance', `${fullName(student)} (${student.id}), ${L.classes.get(student.currentClassId)?.name ?? ''}`);
+        if (seq !== drawSeq) return;
         render(out,
-          await printHeading('Student performance', `${fullName(student)} (${student.id}), ${L.classes.get(student.currentClassId)?.name ?? ''}`),
+          headingS,
           h('div', { class: 'cluster mb-4 no-print' }, reportActions(csv)),
           h('div', { class: 'grid grid--stats mb-4' },
             statCard({ label: 'Examinations', value: String(rows.length), iconName: 'exam' }),
@@ -123,10 +129,14 @@ export function classReportRoute() {
       const out = h('div');
       const terms = [...L.terms.values()].sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)));
 
+      let drawSeq = 0; // only the latest choice is drawn, even if an older load finishes later
       async function draw() {
+        const seq = ++drawSeq;
         render(out, loadingState());
         const cls = L.classes.get(classId);
-        const all = (await listClassResults(classId)).filter((r) => !termId || r.termId === termId);
+        const loaded = await listClassResults(classId);
+        if (seq !== drawSeq) return;
+        const all = loaded.filter((r) => !termId || r.termId === termId);
         const classExams = exams.filter((e) => all.some((r) => r.examId === e.id)).sort((a, b) => (a.startsAt?.toMillis?.() ?? 0) - (b.startsAt?.toMillis?.() ?? 0));
         const pupilIds = new Set([...students.filter((s) => s.currentClassId === classId && s.status === 'active').map((s) => s.id), ...all.map((r) => r.studentId)]);
         const byStudent = new Map(students.map((s) => [s.id, s]));
@@ -159,8 +169,10 @@ export function classReportRoute() {
           { label: 'Admission number', value: (r) => r.id }, { label: 'Pupil', value: nameOf },
           ...classExams.map((e) => ({ label: short(e), value: (r) => { const x = cell.get(`${r.id}|${e.id}`); return !x ? '' : x.absent ? 'absent' : x.percentage; } })),
           { label: 'Average %', value: (r) => (r.average === null ? '' : Math.round(r.average * 10) / 10) }, { label: 'Position', value: (r) => r.position ?? '' }]));
+        const headingC = await printHeading('Class performance', `${cls?.name ?? classId}${termId ? `, ${L.terms.get(termId)?.name ?? termId}` : ''}`);
+        if (seq !== drawSeq) return;
         render(out,
-          await printHeading('Class performance', `${cls?.name ?? classId}${termId ? `, ${L.terms.get(termId)?.name ?? termId}` : ''}`),
+          headingC,
           h('div', { class: 'cluster mb-4 no-print' }, reportActions(csv)),
           h('div', { class: 'grid grid--stats mb-4' },
             statCard({ label: 'Pupils', value: String(rows.length), iconName: 'users' }),
@@ -260,10 +272,14 @@ export function auditRoute() {
         onPageSize: (n) => { size = n; reset(); },
       });
 
+      let loadSeq = 0; // ignore a page that arrives after a newer request
       async function load() {
+        const seq = ++loadSeq;
         table.setLoading();
         try {
-          current = await auditPage({ size, after: cursors[pageIndex], ...filter });
+          const page = await auditPage({ size, after: cursors[pageIndex], ...filter });
+          if (seq !== loadSeq) return;
+          current = page;
           table.setRows(current.rows);
           const from = pageIndex * size;
           pagination.update({ from: current.rows.length ? from + 1 : 0, to: from + current.rows.length, hasPrev: pageIndex > 0, hasNext: current.hasMore });

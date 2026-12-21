@@ -450,10 +450,13 @@ service cloud.firestore {
           && auditedNow(d.lastAuditId, 'exams', examId);
       }
 
-      // Students see metadata (never questions) of their class's scheduled/closed exams.
+      // Students see metadata (never questions) of their class's scheduled/closed/archived exams that are
+      // assigned to them: the whole class (studentIds == null) or a subset that includes them.
+      // List queries must filter on studentIds == null or studentIds array-contains <own id>.
       allow read: if isAdmin()
         || (isStaff() && resource.data.ownerUid == uid())
-        || (isStudent() && resource.data.classId == myClassId() && resource.data.status in ['scheduled', 'closed']);
+        || (isStudent() && resource.data.classId == myClassId() && resource.data.status in ['scheduled', 'closed', 'archived']
+            && (resource.data.studentIds == null || myStudentId() in resource.data.studentIds));
       allow create: if isStaff() && validCreate();
       allow update: if validOwnerEdit() || validOwnerResultStep() || validAdminReview();
       allow delete: if (isOwner() && resource.data.status == 'draft')

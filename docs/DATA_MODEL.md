@@ -77,7 +77,7 @@ Admins can never change their **own** role or status.
 
 ## 3. Indexes
 
-`firestore.indexes.json` defines 18 composite indexes for the queries the portals will run, for example a student's scheduled exams (`classId, status, startsAt`), a teacher's attempts per exam (`teacherUid, examId, status`), and the audit log by target (`targetType, at desc`).
+`firestore.indexes.json` defines 20 composite indexes for the queries the portals will run, for example a student's own exams (`classId, status, studentIds`, once with `studentIds == null` for whole-class exams and once with `array-contains` for group exams; the rules require one of these filters), a teacher's attempts per exam (`teacherUid, examId, status`), and the audit log by target (`targetType, at desc`).
 
 Automatic indexing is **switched off** for these bulky fields, which are never queried:
 - `attempts.answers`, `attempts.questionOrder`

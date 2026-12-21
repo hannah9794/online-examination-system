@@ -86,7 +86,8 @@ test('reports: student, class and exam reports with CSV downloads', async () => 
   await page.locator('main h1', { hasText: 'Student performance' }).waitFor();
   await page.getByLabel('Class').selectOption('b6a');
   await page.getByLabel('Pupil').selectOption('BS-2026-0008');
-  await row(page, 'Report Test Maths').waitFor();
+  // Wait for the chosen pupil's row (the previously shown pupil has the same examination).
+  await row(page, 'Report Test Maths').filter({ hasText: '6 / 10' }).waitFor();
   assert.match(await row(page, 'Report Test Maths').textContent(), /6 \/ 10.*60\.0/);
 
   await page.goto(`${E.base}/admin/#/reports/exams`);
@@ -194,7 +195,8 @@ test('audit log: newest first, filter by record type, cursor pagination', async 
   const { context, page, problems } = await E.adminAt('/reports/audit', 'Audit logs');
   await page.locator('tbody tr').first().waitFor();
   await page.getByLabel('Record type').selectOption('settings');
-  await page.locator('tbody tr code', { hasText: 'settings.update' }).first().waitFor();
+  // Wait for the filtered page itself (the newest unfiltered rows are settings changes too).
+  await page.waitForFunction(() => { const c = [...document.querySelectorAll('tbody tr code')]; return c.length > 0 && c.every((x) => x.textContent.startsWith('settings.')); });
   const actions = await page.locator('tbody tr code').allTextContents();
   assert.ok(actions.length >= 3 && actions.every((a) => a.startsWith('settings.')), actions.join(','));
   // Ten per page → Next and Previous move through cursor pages.

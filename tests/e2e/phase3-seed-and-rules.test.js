@@ -44,7 +44,7 @@ async function asUser(email, fn) {
 test('a seeded student signs in, starts the open test, reads the paper but not the key', async () => {
   const r = await asUser('bs-2026-0007@students.bsems.invalid', async ({ auth, db, f, attempt }) => {
     const me = (await f.getDoc(f.doc(db, 'users', auth.currentUser.uid))).data();
-    const exams = await f.getDocs(f.query(f.collection(db, 'exams'), f.where('classId', '==', me.classId), f.where('status', '==', 'scheduled')));
+    const exams = await f.getDocs(f.query(f.collection(db, 'exams'), f.where('classId', '==', me.classId), f.where('status', '==', 'scheduled'), f.where('studentIds', '==', null)));
     const ref = f.doc(db, 'attempts', `demo-live_${me.studentId}`);
     const start = await attempt(f.setDoc(ref, {
       examId: 'demo-live', studentId: me.studentId, uid: auth.currentUser.uid, classId: me.classId, teacherUid: 'demo-teacher-1',
