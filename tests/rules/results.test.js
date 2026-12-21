@@ -2,7 +2,7 @@
 import { test, beforeEach, after } from 'node:test';
 import { assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp } from 'firebase/firestore';
-import { reset, cleanup, as, auditedBatch, result } from './fixture.js';
+import { reset, cleanup, as, auditedBatch, result, getEnv } from './fixture.js';
 
 beforeEach(reset);
 after(cleanup);
@@ -25,6 +25,15 @@ test('S4: invalid or inconsistent marks are refused', async () => {
   await assertFails(setDoc(doc(t, 'results', 'marking_BS-0002'), marks('marking', 'BS-0002', { published: true })));
   await assertFails(setDoc(doc(t, 'results', 'wrong-id'), marks('marking', 'BS-0002')));
   await assertFails(setDoc(doc(t, 'results', 'marking_BS-0003'), marks('marking', 'BS-0003')));                                   // not in this class
+});
+
+test('S4: a group examination takes results only for the pupils it was set for', async () => {
+  // Turn the marking exam into a group exam for BS-0001 only.
+  const e = await getEnv();
+  await e.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'exams', 'marking'), { studentIds: ['BS-0001'] }));
+  const t = await as('teacherA');
+  await assertFails(setDoc(doc(t, 'results', 'marking_BS-0002'), marks('marking', 'BS-0002')));
+  await assertSucceeds(updateDoc(doc(t, 'results', 'marking_BS-0001'), { manualScore: 4, totalScore: 9, percentage: 90, markedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
 });
 
 test('S4: marks cannot be written before marking opens or after submission for approval', async () => {

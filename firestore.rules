@@ -616,6 +616,7 @@ service cloud.firestore {
           && d.classId == exam.classId && d.subjectId == exam.subjectId && d.termId == exam.termId
           && d.teacherUid == uid()
           && get(docPath('students', d.studentId)).data.currentClassId == exam.classId
+          && (exam.studentIds == null || d.studentId in exam.studentIds)
           && validScores(d, exam)
           && d.published == false
           && d.markedBy == uid() && d.markedAt == request.time;
