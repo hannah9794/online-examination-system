@@ -9,8 +9,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 3. Database architecture and security rules | Completed in the emulator — approved by the project owner; deployment to the real project pending |
 | 4. Shared design system | Completed — approved by the project owner |
 | 5. Authentication | Completed in the emulator — approved by the project owner |
-| 6. Administrator portal | Completed in the emulator — awaiting owner review |
-| 7. Teacher portal | Not started |
+| 6. Administrator portal | Completed in the emulator — approved by the project owner |
+| 7. Teacher portal | Completed in the emulator — awaiting owner review (submissions, marking and results pages are Phase 10) |
 | 8. Student portal | Not started |
 | 9. Examination engine | Not started |
 | 10. Marking and results | Not started |
@@ -434,3 +434,107 @@ Placeholders remain only in the teacher and student portals (Phases 7–8).
 - Reports and the dashboard load the relevant collections whole. That is fine for one school (hundreds of pupils) on the free plan, but not designed for thousands of records.
 - The JSON export is a snapshot made in the browser. Keep it on a protected school device; it cannot restore accounts or results by design (D8).
 - The bar chart has no dark-mode variant, because BSEMS has a single light theme.
+
+---
+
+## Phase 7 — Teacher portal
+
+A teacher sees only what an administrator has assigned to them. That limit is enforced by the Security Rules, not only hidden in the screens.
+Nothing is simulated. Submissions, manual marking and the Results menu stay as labelled placeholders until Phase 10.
+
+### Completed
+
+- **Question model (`core/questions.js`, pure and unit-tested):**
+  - validates all seven stored question types (multiple choice, true/false, multiple response, fill in the blank with several blanks, matching, short answer, theory);
+  - any type can carry a picture ("image-based" questions);
+  - the **compiler** builds the question paper and the separate answer key. The paper never contains `correct`, `acceptedAnswers`, `markingGuide`, `partialCredit` or `caseSensitive`, and matching answers are mixed up in a fixed, seeded order.
+- **Pictures without Firebase Storage (`core/image.js`):**
+  - the file type is checked from its first bytes (SVG and GIF are refused);
+  - the picture is re-drawn on a canvas, which strips hidden metadata, shrunk to at most 1024 px, and saved as WebP (JPEG fallback) of at most 240 KB in a `media` document;
+  - alternative text is required.
+- **Question bank:**
+  - shows your own questions plus questions other teachers wrote for your subjects;
+  - filters for subject, level, type, status and author;
+  - edit, archive/restore and delete your own questions; copy a shared question into your own bank.
+- **Question editor:**
+  - fields change with the question type;
+  - an "Insert blank" button;
+  - option and pair rows with accessible labels;
+  - a live pupil-view preview showing the answer summary;
+  - "Save and write another".
+- **Exam builder:**
+  - offers only class and subject pairs the teacher teaches;
+  - details, whole class or selected pupils, shuffling, grading scheme;
+  - a proposed window in Ghana time (it must be at least the exam's duration);
+  - picks only *Ready* questions for that subject and level, which can be reordered.
+  - "Save draft" stores the exam, paper and key together. "Submit for approval" requires a proposed time and at least one question, then writes the paper, key and status in one batch. After that, the rules lock all three.
+- **Manage examinations:**
+  - status badges;
+  - edit drafts and returned exams;
+  - preview, copy as a new draft, delete drafts (the paper and key go with them).
+- **Scheduling requests:** the requested window and the decided window side by side; the administrator's note on returned exams, with a "Revise" link.
+- **Preview:**
+  - the paper exactly as pupils will see it, pictures included;
+  - an optional "Show the correct answers" switch;
+  - print.
+- **Dashboard:**
+  - classes, pupils, ready questions and exams awaiting approval;
+  - upcoming and open exams;
+  - items needing attention (drafts, returned exams);
+  - announcements, plus "Post to my class", which the rules allow only for the teacher's own classes.
+- **Academics:** My classes, My subjects, and Students (filtered by class, with a CSV class list). Pupils outside the teacher's classes cannot be read.
+- **Profile** (shared with the administrator portal) and **change password**.
+- The administrator's exam detail page now shows a readable answer summary for every question type.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **72 / 72 passed** (7 new: question validation per type, normalising, paper/key compilation and leak check, seeded shuffle, image size helpers and type sniffing) |
+| Security Rules | `npm run test:rules` | **78 / 78 passed** (rules unchanged in Phase 7) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **89 / 89 passed** (8 new for Phase 7) |
+| Secret scan | `npm run check:secrets` | **Passed** (139 files) |
+
+**What the Phase 7 end-to-end tests cover** (real browser, real rules, fictional data):
+- **Question editor:**
+  - creates each type through the UI, then checks the stored shape: multiple choice, multiple response with part marks, true/false, fill in the blank with two blanks, matching, short answer, theory, and a multiple-choice question with an uploaded 1600 × 900 PNG;
+  - the picture is stored re-encoded at 1024 × 576 with its alt text;
+  - validation messages appear for a missing correct option, marking guide or alt text.
+- **Question bank:**
+  - an English teacher cannot see or read Mathematics questions, and the rules refuse a question for a subject they do not teach;
+  - archive, restore and delete.
+- **Exam builder:**
+  - only assigned class and subject pairs are offered;
+  - window validation;
+  - the draft is saved, then submitted;
+  - the paper has **no answer fields**, the key has the correct answers, total marks match, the order is kept, and the matching column is mixed up;
+  - after submission the rules refuse changes to the key, exam and deletion;
+  - the administrator returns the exam with a note; the teacher sees the note, revises and resubmits.
+- **Preview, copy and delete:**
+  - answers are hidden until switched on, and the picture shows;
+  - copy creates a draft without a window;
+  - deleting a draft removes the exam and its answer key;
+  - another teacher sees none of these exams and cannot read an answer key.
+- **Academics:**
+  - only Basic 6 A and Basic 9 A (12 pupils) are listed;
+  - a Basic 4 pupil's record is refused by the rules.
+- **Dashboard:**
+  - the counts;
+  - the attention list;
+  - a class announcement is posted, read by a Basic 9 pupil, then deleted;
+  - a forged announcement to a class the teacher does not teach is refused.
+- **Profile:** a teacher's name change is saved; a self-promotion to administrator is refused.
+- **Accessibility:** axe finds no serious violations on ten teacher pages and on a phone-sized preview, which also has no sideways scrolling.
+
+### Pending
+
+- Submissions, manual marking, class results, performance analysis and submitting results for approval (Phase 10).
+- The student portal and taking exams (Phases 8–9).
+- The owner actions listed under Phase 5 still apply.
+
+### Known issues / notes
+
+- **Teachers cannot create pupil logins.** Plan decision D2 mentions administrators and teachers, but the rules allow only administrators to create accounts, so an administrator does it. Allowing teachers would need a rules change, which I have not made without your approval.
+- Teacher announcements are posted from the dashboard rather than from a separate menu item.
+- Pictures are stored inside Firestore documents (base64, at most about 240 KB each). On the free plan, keep the number of large pictures modest: each one counts towards the 1 GiB storage limit and is downloaded with the paper.
+- A teacher who loses an assignment keeps their questions, but can no longer use them in a new exam for that class and subject.

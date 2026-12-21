@@ -1,5 +1,9 @@
 // Teacher portal entry point.
 import { startPortal, placeholder, passwordRoute } from '../portal.js';
+import { questionBankRoute, questionEditorRoute } from './views/questions.js';
+import { teacherDashboardRoute, myClassesRoute, mySubjectsRoute, studentsRoute } from './views/home.js';
+import { profileRoute } from '../profile.js';
+import { manageExamsRoute, schedulingRequestsRoute, examBuilderRoute, examPreviewRoute } from './views/exams.js';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
@@ -26,21 +30,25 @@ startPortal({
   nav: NAV,
   defaultPath: '/dashboard',
   routes: (ctx) => ({
-    '/dashboard': P('Dashboard', 7, 'Your classes, examinations, submissions to mark and recent results.'),
-    '/academics/classes': P('My classes', 7),
-    '/academics/subjects': P('My subjects', 7),
-    '/academics/students': P('Students', 7),
-    '/exams/questions': P('Question bank', 7),
-    '/exams/questions/new': P('Create question', 7),
-    '/exams/new': P('Create examination', 7),
-    '/exams/manage': P('Manage examinations', 7),
-    '/exams/requests': P('Scheduling requests', 7),
+    '/dashboard': teacherDashboardRoute(ctx),
+    '/academics/classes': myClassesRoute(ctx),
+    '/academics/subjects': mySubjectsRoute(ctx),
+    '/academics/students': studentsRoute(ctx),
+    '/academics/students/:classId': studentsRoute(ctx),
+    '/exams/questions': questionBankRoute(ctx),
+    '/exams/questions/new': questionEditorRoute(ctx),
+    '/exams/questions/edit/:id': questionEditorRoute(ctx),
+    '/exams/new': examBuilderRoute(ctx),
+    '/exams/edit/:id': { ...examBuilderRoute(ctx), title: 'Edit examination', nav: '#/exams/manage' },
+    '/exams/preview/:id': examPreviewRoute(ctx),
+    '/exams/manage': manageExamsRoute(ctx),
+    '/exams/requests': schedulingRequestsRoute(ctx),
     '/exams/submissions': P('Submissions', 10),
     '/exams/marking': P('Manual marking', 10),
     '/results/classes': P('Class results', 10),
     '/results/analysis': P('Performance analysis', 10),
     '/results/submit': P('Submit results for approval', 10),
-    '/settings/profile': P('Profile', 7),
+    '/settings/profile': profileRoute(ctx),
     '/settings/password': passwordRoute(ctx),
   }),
 });

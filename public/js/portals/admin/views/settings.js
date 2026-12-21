@@ -1,7 +1,7 @@
 // Settings › School information, System configuration, Data export and recovery, Profile.
 import { h, render } from '../../../core/dom.js';
 import { required, maxLength, minLength, email, phone, numberRange } from '../../../core/validate.js';
-import { formatDateTime, plural } from '../../../core/format.js';
+import { plural } from '../../../core/format.js';
 import { download, fileName } from '../../../core/csv.js';
 import { field, createForm } from '../../../components/form.js';
 import { alertBox, loadingState } from '../../../components/states.js';
@@ -9,7 +9,6 @@ import { toast } from '../../../components/toast.js';
 import { friendlyError } from '../../../components/form-dialog.js';
 import { getSystem, invalidate } from '../../../services/reference.js';
 import { updateSystem } from '../../../services/academics.js';
-import { updateOwnProfile } from '../../../services/people.js';
 import { getSchool, updateSchool, exportAll, planImport, applyImport, EXPORT_COLLECTIONS, IMPORT_COLLECTIONS } from '../../../services/admin-data.js';
 import { pageHeader } from '../../portal.js';
 import { confirmThen } from '../lib.js';
@@ -151,28 +150,5 @@ export function dataRoute(ctx) {
   };
 }
 
-// ------------------------------------------------------------------ profile
-
-export function profileRoute(ctx) {
-  return {
-    title: 'Profile',
-    view: (main) => {
-      const p = ctx.profile;
-      const f = {
-        displayName: field({ name: 'displayName', label: 'Full name', value: p.displayName, required: true, autocomplete: 'name', validators: [required('Full name'), minLength(2, 'Full name'), maxLength(80, 'Full name')] }),
-        phone: field({ name: 'phone', label: 'Phone', type: 'tel', value: p.phone, optionalText: true, autocomplete: 'tel', validators: [phone()] }),
-      };
-      const form = createForm({
-        fields: Object.values(f), submitLabel: 'Save profile',
-        onSubmit: (v) => saving(() => updateOwnProfile(p, v), 'Profile saved.'),
-      });
-      render(main, pageHeader('Profile', 'Your name as shown to other staff and in the audit log.'),
-        panel(null, h('dl', { class: 'details-list details-list--columns mb-4' },
-          h('div', {}, h('dt', {}, 'Email (sign-in)'), h('dd', {}, p.email)),
-          h('div', {}, h('dt', {}, 'Role'), h('dd', {}, 'Administrator')),
-          h('div', {}, h('dt', {}, 'Account created'), h('dd', {}, formatDateTime(p.createdAt)))),
-        form.form, h('p', { class: 'text-sm mt-4' }, 'To change your password, use ', h('a', { href: '#/settings/password' }, 'Password'), '.')));
-    },
-  };
-}
-
+// Profile: shared with the other portals.
+export { profileRoute } from '../../profile.js';

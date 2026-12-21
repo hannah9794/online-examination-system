@@ -56,13 +56,23 @@ export async function startE2E({ seed = true } = {}) {
     return c;
   }
 
+  /** Signed-in teacher page (Kojo Mensah unless another email is given). */
+  async function teacherAt(route, heading, { email = 'k.mensah@demo.bsems.test', ...opts } = {}) {
+    const c = await openContext(opts);
+    await login(c.page, email);
+    await c.page.waitForURL('**/teacher/**');
+    await c.page.goto(`${base}/teacher/#${route}`);
+    if (heading) await c.page.locator('main h1', { hasText: heading }).waitFor();
+    return c;
+  }
+
   async function close() {
     await browser.close();
     await env.cleanup();
     await new Promise((r) => server.close(r));
   }
 
-  return { env, base, browser, asOwner, read, openContext, login, adminAt, close };
+  return { env, base, browser, asOwner, read, openContext, login, adminAt, teacherAt, close };
 }
 
 /** Run code in the page with the app's Firebase modules loaded (auth, db, a = auth SDK, f = Firestore SDK). */
