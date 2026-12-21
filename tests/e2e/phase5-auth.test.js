@@ -124,14 +124,14 @@ test('sign-in page shows the school name; a wrong password gets a generic messag
 
 test('each role is redirected to its own portal; a pupil signs in with a username', async () => {
   for (const [id, path, heading] of [
-    ['admin@demo.bsems.test', '/admin/', 'Dashboard'],
-    ['k.mensah@demo.bsems.test', '/teacher/', 'Dashboard'],
-    ['BS-2026-0007', '/student/', 'Dashboard'],
+    ['admin@demo.bsems.test', '/admin/', /^Dashboard$/],
+    ['k.mensah@demo.bsems.test', '/teacher/', /^Dashboard$/],
+    ['BS-2026-0007', '/student/', /^Hello, \w+!$/], // the pupil dashboard greets by first name
   ]) {
     const { context, page, problems } = await openContext();
     await login(page, id);
     await page.waitForURL(`**${path}#/dashboard`);
-    assert.equal(await page.locator('main h1').textContent(), heading);
+    assert.match(await page.locator('main h1').textContent(), heading);
     assert.deepEqual(problems, [], id);
     await context.close();
   }

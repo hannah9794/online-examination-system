@@ -1,5 +1,8 @@
 // Student portal entry point.
-import { startPortal, placeholder, passwordRoute } from '../portal.js';
+import { startPortal, passwordRoute } from '../portal.js';
+import { getAll } from '../../services/reference.js';
+import { studentDashboardRoute, availableRoute, upcomingRoute, historyRoute, examDetailRoute } from './views/exams.js';
+import { myResultsRoute, resultDetailRoute, subjectPerformanceRoute, resultsSummaryRoute, studentProfileRoute } from './views/results.js';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
@@ -13,22 +16,27 @@ const NAV = [
     { label: 'Profile', href: '#/settings/profile' }, { label: 'Password', href: '#/settings/password' }] },
 ];
 
-const P = (title, phase, desc) => placeholder(title, phase, desc);
-
 startPortal({
   role: 'student',
   portalLabel: 'Student',
   nav: NAV,
   defaultPath: '/dashboard',
+  // Younger pupils (Basic 1–6) get larger text and touch targets (plan D14).
+  beforeStart: async (ctx) => {
+    const cls = (await getAll('classes').catch(() => [])).find((c) => c.id === ctx.profile.classId);
+    document.documentElement.dataset.young = String(Boolean(cls && cls.level <= 6));
+  },
   routes: (ctx) => ({
-    '/dashboard': P('Dashboard', 8, 'Your examinations, recent results and announcements.'),
-    '/exams/available': P('Available examinations', 8),
-    '/exams/upcoming': P('Upcoming examinations', 8),
-    '/exams/history': P('Examination history', 8),
-    '/results': P('My results', 8),
-    '/results/subjects': P('Subject performance', 8),
-    '/results/summary': P('Results summary', 8),
-    '/settings/profile': P('Profile', 8),
+    '/dashboard': studentDashboardRoute(ctx),
+    '/exams/available': availableRoute(ctx),
+    '/exams/upcoming': upcomingRoute(ctx),
+    '/exams/history': historyRoute(ctx),
+    '/exams/view/:id': examDetailRoute(ctx),
+    '/results': myResultsRoute(ctx),
+    '/results/view/:id': resultDetailRoute(ctx),
+    '/results/subjects': subjectPerformanceRoute(ctx),
+    '/results/summary': resultsSummaryRoute(ctx),
+    '/settings/profile': studentProfileRoute(ctx),
     '/settings/password': passwordRoute(ctx),
   }),
 });

@@ -10,8 +10,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 4. Shared design system | Completed — approved by the project owner |
 | 5. Authentication | Completed in the emulator — approved by the project owner |
 | 6. Administrator portal | Completed in the emulator — approved by the project owner |
-| 7. Teacher portal | Completed in the emulator — awaiting owner review (submissions, marking and results pages are Phase 10) |
-| 8. Student portal | Not started |
+| 7. Teacher portal | Completed in the emulator — approved by the project owner (submissions, marking and results pages are Phase 10) |
+| 8. Student portal | Completed in the emulator — awaiting owner review (taking an examination is Phase 9) |
 | 9. Examination engine | Not started |
 | 10. Marking and results | Not started |
 | 11. Integration and quality assurance | Not started |
@@ -538,3 +538,80 @@ Nothing is simulated. Submissions, manual marking and the Results menu stay as l
 - Teacher announcements are posted from the dashboard rather than from a separate menu item.
 - Pictures are stored inside Firestore documents (base64, at most about 240 KB each). On the free plan, keep the number of large pictures modest: each one counts towards the 1 GiB storage limit and is downloaded with the paper.
 - A teacher who loses an assignment keeps their questions, but can no longer use them in a new exam for that class and subject.
+
+---
+
+## Phase 8 — Student portal
+
+A pupil sees only examinations meant for them and only their own **published** results. The Security Rules enforce this, not just the screens.
+Answering an examination (the exam room) is Phase 9. Until then, an open examination's details page says so plainly and offers no non-working "Start" button.
+
+### Completed
+
+- **Dashboard:**
+  - greets the pupil by first name, with their class and term;
+  - "Open now" examination cards, "Coming up", "My latest results", and announcements for everyone or the pupil's class.
+- **Examinations:**
+  - Available now, Upcoming and History as simple cards: subject, title, time, duration, number of questions and marks, and status;
+  - status is one of Open now, Started, Submitted, Time ran out or Missed, with the published result where there is one;
+  - a details page shows the window, time allowed and teacher's instructions, plus short tips written for children.
+- **Results:**
+  - My results, filtered by term;
+  - one result: score, percentage, grade and remark, then marks and teacher comments for each question;
+  - if the administrator released the answers, the full paper is shown read-only, with the pupil's own answers filled in and the correct answers marked. Otherwise only marks and comments are shown.
+- **Subject performance:** average, best and lowest per subject and the latest grade, as a bar chart against the 50% pass mark plus a table.
+- **Results summary:** examinations, overall average, best subject and the subject needing most practice; printable with the school name and pupil details.
+- **Profile:**
+  - read-only: name, admission number, class, sign-in name and guardian;
+  - a note to ask the class teacher to correct anything wrong, and a link to change password.
+- **Age-appropriate layout (D14):**
+  - Basic 1–6 pupils get 18 px text and 44 px touch targets throughout; Basic 7–9 get the standard student sizes (17 px);
+  - simple wording and cards instead of dense tables.
+- **Rules tightened:**
+  - a pupil can no longer read the details of a *group* examination they are not part of. Before, any classmate could read its title and times (never its questions).
+  - list queries must now say "whole class" (`studentIds == null`) or "includes me" (`studentIds array-contains <own id>`), and two matching indexes were added;
+  - pupils may also read their class's *archived* examinations, so their history keeps exam titles.
+- **Admin reports fix** (found while testing): the student report, class report and audit log now ignore a slow, outdated response. Previously, switching class quickly could show the previous class's figures.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **75 / 75 passed** (3 new: sorting exams into available/upcoming/history, group assignment, subject and overall summaries) |
+| Security Rules | `npm run test:rules` | **79 / 79 passed** (1 new: group examinations and the required list filters) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **95 / 95 passed** (6 new for Phase 8) |
+| Secret scan | `npm run check:secrets` | **Passed** (145 files) |
+
+The Phase 6 dashboard/reports test file was also run 6 more times in a row after the reports fix: all passed. Before the fix it failed now and then.
+
+**What the Phase 8 end-to-end tests cover** (real browser, real rules, fictional data):
+- **Dashboard:**
+  - only the pupil's open examination, coming-up items, two published results (not the unpublished one) and announcements;
+  - nothing from another class or another pupil's group;
+  - 18 px text for a Basic 6 pupil; a Basic 9 pupil sees only Basic 9 examinations, at the standard size.
+- **Lists and details:**
+  - upcoming order;
+  - history states (Missed, Submitted with result, unpublished without result);
+  - the details page;
+  - another pupil's group exam shows "not found";
+  - the rules refuse that exam, another class's exam, an unfiltered list, the paper and key of an open exam, and a classmate's attempt.
+- **Results:**
+  - only the pupil's two published results;
+  - a released result shows the five questions with the pupil's answers, correct answers and the teacher's comment, all read-only;
+  - an unreleased one shows only marks and comments;
+  - an unpublished one is "not available";
+  - the rules refuse a classmate's result, an unpublished result, an unfiltered list, an unreleased paper and any write; they allow the released key.
+- **Subject performance and summary:** chart values, table values, the summary figures and the print-only header.
+- **Profile:** read-only details; the pupil cannot change their class or role or their student record.
+- **Phone (360 px) and accessibility:** on all 12 student pages, axe finds no serious violations, there is no sideways scrolling, and every button and field is at least 44 px tall.
+
+### Pending
+
+- The exam room (Phase 9): start, answer, autosave, recover, hand in, time-out.
+- Results reach pupils after marking and publication (Phase 10). Until then, demo results exist only in the tests, because the demo seed has none.
+- The owner actions listed under Phase 5 still apply. **The rules and indexes changed in this phase, so deploy both again.**
+
+### Known issues / notes
+
+- Pupils' names and details are read-only to them by design; the school corrects them.
+- Teacher names are not shown to pupils, because pupils cannot read staff accounts under the rules.

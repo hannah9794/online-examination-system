@@ -118,6 +118,14 @@
   --control-h: 2.75rem;     /* 44 */
   --control-h-sm: 2.5rem;
 }
+/* Basic 1–6 (set from the pupil's class level): 18 px text and 44 px targets everywhere. */
+[data-portal='student'][data-young='true'] {
+  --fs-base: 1.125rem;      /* 18 */
+  --fs-sm: 1rem;            /* 16 */
+  --fs-xs: 0.875rem;        /* 14 */
+  --fs-md: 1.25rem;
+  --control-h-sm: 2.75rem;  /* 44 */
+}
 
 @media (prefers-reduced-motion: reduce) {
   :root { --duration: 0ms; }

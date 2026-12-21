@@ -2,7 +2,7 @@
 
 An online examination system for basic schools in Ghana (Basic 1 to Basic 9), built as an academic project. Administrators, teachers and students each get their own portal for managing classes, setting and taking examinations, marking, and publishing results.
 
-> **Status:** in development. Phases 1–7 (plan, project structure, database and security rules, design system, authentication, administrator portal, teacher portal) are complete in the emulator. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
+> **Status:** in development. Phases 1–8 (plan, project structure, database and security rules, design system, authentication, administrator, teacher and student portals) are complete in the emulator. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
 
 ## Technology
 
@@ -23,7 +23,7 @@ public/                 Everything Netlify serves
   index.html            Sign-in page
   register.html, pending.html, forgot-password.html, auth-action.html, change-password.html   Account pages
   404.html
-  admin/ teacher/ student/   Role portals (guarded; administrator and teacher portals complete, student portal in Phase 8)
+  admin/ teacher/ student/   Role portals (guarded; all three portals complete; the exam room follows in Phase 9)
   assets/               CSS (design tokens and components), Inter font, SVG icon sprite
   styleguide.html       Hidden component reference (fictional data)
   js/config/            Public Firebase web configuration
