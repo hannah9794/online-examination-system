@@ -3,7 +3,7 @@ import { startPortal, placeholder, passwordRoute } from '../portal.js';
 import { questionBankRoute, questionEditorRoute } from './views/questions.js';
 import { teacherDashboardRoute, myClassesRoute, mySubjectsRoute, studentsRoute } from './views/home.js';
 import { profileRoute } from '../profile.js';
-import { manageExamsRoute, schedulingRequestsRoute, examBuilderRoute, examPreviewRoute } from './views/exams.js';
+import { manageExamsRoute, schedulingRequestsRoute, examBuilderRoute, examPreviewRoute, teacherMonitorRoute } from './views/exams.js';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
@@ -41,6 +41,7 @@ startPortal({
     '/exams/new': examBuilderRoute(ctx),
     '/exams/edit/:id': { ...examBuilderRoute(ctx), title: 'Edit examination', nav: '#/exams/manage' },
     '/exams/preview/:id': examPreviewRoute(ctx),
+    '/exams/monitor/:id': teacherMonitorRoute(ctx),
     '/exams/manage': manageExamsRoute(ctx),
     '/exams/requests': schedulingRequestsRoute(ctx),
     '/exams/submissions': P('Submissions', 10),

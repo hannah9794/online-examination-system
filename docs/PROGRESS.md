@@ -11,8 +11,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 5. Authentication | Completed in the emulator — approved by the project owner |
 | 6. Administrator portal | Completed in the emulator — approved by the project owner |
 | 7. Teacher portal | Completed in the emulator — approved by the project owner (submissions, marking and results pages are Phase 10) |
-| 8. Student portal | Completed in the emulator — awaiting owner review (taking an examination is Phase 9) |
-| 9. Examination engine | Not started |
+| 8. Student portal | Completed in the emulator — approved by the project owner |
+| 9. Examination engine | Completed in the emulator — awaiting owner review (marking and results are Phase 10) |
 | 10. Marking and results | Not started |
 | 11. Integration and quality assurance | Not started |
 | 12. Netlify deployment | Not started |
@@ -544,7 +544,7 @@ Nothing is simulated. Submissions, manual marking and the Results menu stay as l
 ## Phase 8 — Student portal
 
 A pupil sees only examinations meant for them and only their own **published** results. The Security Rules enforce this, not just the screens.
-Answering an examination (the exam room) is Phase 9. Until then, an open examination's details page says so plainly and offers no non-working "Start" button.
+Answering an examination (the exam room) was added in Phase 9.
 
 ### Completed
 
@@ -607,7 +607,7 @@ The Phase 6 dashboard/reports test file was also run 6 more times in a row after
 
 ### Pending
 
-- The exam room (Phase 9): start, answer, autosave, recover, hand in, time-out.
+- ~~The exam room~~ — done in Phase 9.
 - Results reach pupils after marking and publication (Phase 10). Until then, demo results exist only in the tests, because the demo seed has none.
 - The owner actions listed under Phase 5 still apply. **The rules and indexes changed in this phase, so deploy both again.**
 
@@ -615,3 +615,71 @@ The Phase 6 dashboard/reports test file was also run 6 more times in a row after
 
 - Pupils' names and details are read-only to them by design; the school corrects them.
 - Teacher names are not shown to pupils, because pupils cannot read staff accounts under the rules.
+
+---
+
+## Phase 9 — Examination engine
+
+A pupil can now sit an examination from start to hand-in. The **Security Rules decide everything that matters**: whether the exam is open, the deadline (on server time), one attempt per pupil, and that nothing changes after hand-in. The page only helps the pupil and keeps their answers safe.
+
+### Completed
+
+- **Exam room** (`/student/exam.html?id=…`): a focused page without the portal menu, reached from "Start" / "Continue" on the exam cards and the exam details page.
+  - **Before starting:** the time allowed, number of questions and marks, closing time, the teacher's instructions and plain tips. "Start the examination" asks for confirmation; the attempt is created on the server, which records the start time.
+  - **Answering:** one question at a time, for all seven question types. Pictures open larger in a dialog ("tap to enlarge"). Questions and options appear in the order the teacher chose, shuffled the same way every time for the same pupil if shuffling is on.
+  - **Question palette:** answered, not answered, flagged and current question, each named for screen readers (for example "Question 3, answered, flagged"). There are Previous / Next buttons, "Flag for review", and keyboard shortcuts Alt + N, Alt + P and Alt + F.
+  - **Review screen:** every question with its Answered / Not answered / Flagged state and a "Go to" button, then "Hand in". The confirmation says how many questions are unanswered and flagged.
+  - **After hand-in:** a confirmation page with the time it was handed in and a reference code. Opening the exam again shows this page; there is no second attempt.
+- **Timer on server time:**
+  - the page measures the difference between the device clock and the server clock from the server's own timestamps (when the attempt starts, and again on every return), so a wrong or changed device clock does not change the time left;
+  - the deadline is the start time + time allowed, or the closing time of the window if that is earlier;
+  - screen readers hear "10 minutes left", "5 minutes left" and "1 minute left"; the timer turns red-on-white in the last 5 minutes;
+  - at zero, the answers are handed in automatically.
+- **Saving and recovery:**
+  - every change is written straight away to a copy on the device (`localStorage`);
+  - it is sent to Firestore at the autosave interval from Settings (default 15 s), and when the pupil moves to another question, presses "Save and leave" or hands in;
+  - the indicator in the top bar reads "Saved 10:42", "Saving…", "Not saved yet" or "Offline — your answers are kept on this device";
+  - when the connection returns, unsaved answers are sent at once;
+  - on return (reload, closed tab, new sign-in on the same device), the device copy and the server copy are merged: the device copy wins only if it has unsaved changes and is not older than the server copy. The pupil goes back to the question they were on, with "Welcome back. Your answers from this device were restored." The time left is worked out again from the server;
+  - the device copy is deleted after hand-in.
+- **Deadline handling:** a save after the deadline (plus the 60-second grace period) is refused by the rules. The page then says time is up and that the answers saved before the deadline are the ones that will be marked.
+- **Leaving the page:** each time the pupil switches tab or app, a counter on the attempt goes up. It is for information only; teachers see it and nothing is penalised automatically. The browser warns before closing the tab with unsaved answers.
+- **No sign-out during an exam:** while an exam is running, the exam room counts as activity, so the 30-minute inactivity sign-out in another BSEMS tab does not end the session.
+- **Live monitoring:**
+  - shared by the administrator (Examinations › Live monitoring) and now also the teacher who owns the exam (Manage examinations › "Monitor", and a "Monitor" link on the dashboard while the exam is open);
+  - for every pupil: status (Not started, Writing, Handed in, Time ran out), questions answered, last save, an estimate of time left, and the number of times they left the page;
+  - a "Pause live updates" button stops the listener (to save free-plan reads) and "Resume live updates" starts it again;
+  - "Close attempt" appears only after a pupil's deadline and grace period have passed. It marks the attempt "Time ran out" and keeps the saved answers for marking;
+  - the rules let a teacher see only attempts for their own exams.
+- **Fixes found while building:** a cleared matching choice no longer sends an empty value that Firestore would refuse. Pictures open in a dialog instead of a link that browsers block.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **81 / 81 passed** (6 new: deadline, clock offset and time left, per-pupil shuffling, answered/progress, cleaning answers, device/server merge, reference code) |
+| Security Rules | `npm run test:rules` | **79 / 79 passed** (the attempt rules were already covered in Phase 3) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **101 / 101 passed** (6 new for Phase 9) |
+| Secret scan | `npm run check:secrets` | **Passed** |
+
+**What the Phase 9 end-to-end tests cover** (real browser, real rules, fictional data):
+- **All question types:** a pupil answers an 8-question paper containing all seven types and a picture (enlarged and closed), reloads in the middle and comes back at the same question with the same answers, flags a question, uses a keyboard shortcut, reviews and hands in. The test then checks the exact answers stored on the server, that the device copy was deleted, that the confirmation is shown again on return, and that the rules refuse a second attempt, a resubmission and reading the answer key.
+- **Offline:** answers given while offline stay on the device and do not reach the server. When the connection returns they are saved. Answers given offline, followed by closing the tab and signing in again on the same device, are recovered and saved.
+- **Skewed clock:** with the device clock set 25 minutes slow, the timer still shows about 30 minutes, not 55.
+- **Deadline:** in a window that closes about 75 seconds after starting, the answers are handed in automatically; the hand-in time is within the deadline. A pupil whose time ran out long ago sees "Time is up", and the rules refuse their save.
+- **Teacher monitoring:** statuses, answered counts, time up, the left-page count, pause and resume, and closing an expired attempt (checked on the server). Another teacher sees "not found" and the rules refuse their query.
+- **Phone (360 px) and accessibility:** before starting, while answering, on the matching question, while offline and on the review screen. axe finds no serious violations, there is no sideways scrolling, every target is at least 44 px tall, and the timer stays on screen.
+
+### Pending
+
+- Marking (automatic marking by the teacher's or admin's browser, manual marking of short and theory answers), moderation and publishing results: Phase 10.
+- The owner actions listed under Phase 5 still apply (the rules and indexes did not change in this phase).
+
+### Known issues / notes
+
+- **The time-left figures in live monitoring are estimates** from the viewer's device clock. The rules enforce the real deadline.
+- **Maintenance mode does not stop examinations.** Stopping a pupil in the middle of an exam would do more harm than good. Administrators should close or reschedule exams before maintenance.
+- **When offline, the Firebase SDK tries to load a small test image from google.com,** which the strict security policy blocks. This is harmless and appears only in the browser console.
+- **The device copy is kept in the browser of the device used.** If a pupil changes device while offline, unsaved answers stay on the first device until it connects again.
+- **Reference codes** are short, readable codes derived from the attempt; they are for the pupil to quote, not a security feature.
+

@@ -109,9 +109,13 @@ export async function deleteExam(actor, exam) {
 
 // ------------------------------------------------------------------ attempts (live monitoring)
 
-/** Live attempts for one exam. Returns the unsubscribe function. */
-export function watchAttempts(examId, onRows, onError) {
-  return onSnapshot(query(collection(db, 'attempts'), where('examId', '==', examId)),
+/**
+ * Live attempts for one exam. Returns the unsubscribe function.
+ * Teachers must pass their uid: the rules only let them list attempts where teacherUid is theirs.
+ */
+export function watchAttempts(examId, onRows, onError, { teacherUid = null } = {}) {
+  const filters = [where('examId', '==', examId), ...(teacherUid ? [where('teacherUid', '==', teacherUid)] : [])];
+  return onSnapshot(query(collection(db, 'attempts'), ...filters),
     (snap) => onRows(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), onError);
 }
 

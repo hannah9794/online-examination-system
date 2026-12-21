@@ -1,26 +1,22 @@
 // Examinations › Manage, Approvals, Schedule, Live monitoring, History, and the exam detail page.
 import { h, render } from '../../../core/dom.js';
 import { required, maxLength } from '../../../core/validate.js';
-import { formatDateTime, formatDuration, toAccraInput, fromAccraInput, plural } from '../../../core/format.js';
+import { formatDateTime, toAccraInput, fromAccraInput, plural } from '../../../core/format.js';
 import { field } from '../../../components/form.js';
 import { formDialog } from '../../../components/form-dialog.js';
 import { createListView } from '../../../components/list-view.js';
-import { createDataTable } from '../../../components/data-table.js';
 import { badge, statusBadge, loadingState, errorState, emptyState, alertBox } from '../../../components/states.js';
-import { statCard } from '../../../components/stat-card.js';
 import { toast } from '../../../components/toast.js';
 import { getAll } from '../../../services/reference.js';
 import { listStaff, listStudents, fullName } from '../../../services/people.js';
 import {
   EXAM_STATUS, RESULT_STATUS, EXAM_TYPES, windowState, listExams, getExam, getPaperAndKey, getMedia,
   approveExam, scheduleExam, unscheduleExam, rejectExam, closeExam, archiveExam, deleteExam,
-  watchAttempts, timeOutAttempt, attemptDeadline,
 } from '../../../services/exams.js';
 import { pageHeader } from '../../portal.js';
 import { answerSummary } from '../../../components/question-view.js';
 import { rowActions, headerButton, confirmThen } from '../lib.js';
-
-const GRACE_MS = 60_000;
+import { mountMonitor } from '../../monitor.js';
 
 /** Classes, subjects, terms and staff by id (for labels). */
 export async function lookups() {
@@ -274,64 +270,11 @@ export function monitorRoute(ctx) {
       main.append(loadingState('Loading…'));
       const [exam, L, students] = await Promise.all([getExam(id), lookups(), listStudents()]);
       if (!exam) { render(main, pageHeader('Examination not found')); return; }
-      const roll = students.filter((s) => s.status === 'active' && s.currentClassId === exam.classId && (!exam.studentIds || exam.studentIds.includes(s.id)));
-      const byId = new Map(students.map((s) => [s.id, s]));
-      let attempts = [];
-
-      const stats = h('div', { class: 'grid grid--stats mb-4', 'aria-live': 'polite' });
-      const table = createDataTable({
-        caption: 'Pupils and their attempts',
-        rowKey: (r) => r.studentId,
-        columns: [
-          { key: 'name', label: 'Pupil', sortable: true, render: (r) => [h('span', {}, r.student ? fullName(r.student) : r.studentId), h('span', { class: 'table__secondary' }, r.studentId)] },
-          { key: 'status', label: 'Status', sortable: true, render: (r) => (r.attempt ? statusBadge(r.attempt.status) : badge('Not started')) },
-          { key: 'progress', label: 'Answered', render: (r) => (r.attempt ? `${Object.keys(r.attempt.answers ?? {}).length} of ${exam.questionCount}` : '—') },
-          { key: 'saved', label: 'Last saved', render: (r) => {
-            if (!r.attempt) return '—';
-            const stale = r.attempt.status === 'in_progress' && Date.now() - (r.attempt.lastSavedAt?.toMillis?.() ?? 0) > 120_000;
-            return [h('span', {}, formatDateTime(r.attempt.lastSavedAt)), stale ? h('span', { class: 'table__secondary' }, 'No save for over 2 minutes') : null];
-          } },
-          { key: 'time', label: 'Time left', render: (r) => {
-            if (r.attempt?.status !== 'in_progress') return '—';
-            const left = attemptDeadline(r.attempt, exam) - Date.now();
-            return left > 0 ? formatDuration(left) : 'Time up';
-          } },
-          { key: 'focus', label: 'Left the page', sortable: true, sortValue: (r) => r.attempt?.focusLossCount ?? 0, render: (r) => (r.attempt ? String(r.attempt.focusLossCount ?? 0) : '—') },
-          { key: 'actions', label: 'Actions', align: 'actions', render: (r) => {
-            const expired = r.attempt?.status === 'in_progress' && Date.now() > attemptDeadline(r.attempt, exam) + GRACE_MS;
-            return expired ? h('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `Close attempt of ${r.student ? fullName(r.student) : r.studentId}`, onclick: () => timeout(r) }, 'Close attempt') : null;
-          } },
-        ],
-        empty: { iconName: 'users', title: 'No pupils in this class' },
+      return mountMonitor(ctx, main, {
+        exam, students, className: L.classes.get(exam.classId)?.name ?? exam.classId, subtitle: windowText(exam),
+        crumbs: h('nav', { 'aria-label': 'Breadcrumb' }, h('ol', { class: 'breadcrumb' }, h('li', {}, h('a', { href: '#/exams/live' }, 'Live monitoring')), h('li', { 'aria-current': 'page' }, exam.title))),
+        actions: [examStatusBadge(exam), h('a', { class: 'btn', href: `#/exams/view/${encodeURIComponent(exam.id)}` }, 'Examination details')],
       });
-
-      async function timeout(r) {
-        if (await confirmThen({ title: 'Close this attempt?', message: 'Time is up and the pupil did not submit. The answers saved so far are kept for marking.', confirmLabel: 'Close attempt', run: () => timeOutAttempt(ctx.profile, r.attempt), success: 'Attempt closed.' })) draw();
-      }
-
-      function draw() {
-        const map = new Map(attempts.map((a) => [a.studentId, a]));
-        const ids = new Set([...roll.map((s) => s.id), ...attempts.map((a) => a.studentId)]);
-        const rows = [...ids].map((sid) => ({ studentId: sid, student: byId.get(sid), attempt: map.get(sid) }))
-          .sort((a, b) => (a.student?.searchName ?? a.studentId).localeCompare(b.student?.searchName ?? b.studentId));
-        const count = (st) => attempts.filter((a) => a.status === st).length;
-        render(stats,
-          statCard({ label: 'Pupils', value: String(rows.length), iconName: 'users' }),
-          statCard({ label: 'Writing now', value: String(count('in_progress')), iconName: 'activity' }),
-          statCard({ label: 'Submitted', value: String(count('submitted')), iconName: 'check-circle' }),
-          statCard({ label: 'Not started', value: String(rows.length - attempts.length), iconName: 'clock' }));
-        table.setRows(rows);
-      }
-
-      render(main,
-        h('nav', { 'aria-label': 'Breadcrumb' }, h('ol', { class: 'breadcrumb' }, h('li', {}, h('a', { href: '#/exams/live' }, 'Live monitoring')), h('li', { 'aria-current': 'page' }, exam.title))),
-        pageHeader(exam.title, `${L.classes.get(exam.classId)?.name ?? exam.classId} · ${windowText(exam)} · updates automatically`, [examStatusBadge(exam), h('a', { class: 'btn', href: `#/exams/view/${encodeURIComponent(exam.id)}` }, 'Examination details')]),
-        h('p', { class: 'text-sm text-muted mb-4' }, 'Times left are estimates from this device’s clock; the server enforces the real deadline.'),
-        stats, h('section', { class: 'panel' }, table.el));
-      table.setLoading();
-      const stop = watchAttempts(exam.id, (rows) => { attempts = rows; draw(); }, () => table.setError(() => location.reload()));
-      const tick = setInterval(draw, 15_000);
-      return () => { stop(); clearInterval(tick); };
     },
   };
 }

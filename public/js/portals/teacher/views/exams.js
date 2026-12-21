@@ -17,6 +17,7 @@ import {
 import { pageHeader } from '../../portal.js';
 import { rowButton, rowActions, confirmThen } from '../../admin/lib.js';
 import { teacherScope } from '../scope.js';
+import { mountMonitor } from '../../monitor.js';
 
 const STATUS_TONE = { draft: 'draft', submitted: 'pending', approved: 'approved', scheduled: 'scheduled', rejected: 'returned', closed: 'closed', archived: 'archived' };
 export const examBadge = (e) => statusBadge(STATUS_TONE[e.status] ?? e.status, EXAM_STATUS[e.status]);
@@ -69,6 +70,7 @@ export function manageExamsRoute(ctx) {
           { key: 'window', label: 'Window', render: (e) => (e.startsAt ? windowOf(e.startsAt, e.endsAt) : e.proposedStartsAt ? [h('span', {}, windowOf(e.proposedStartsAt, e.proposedEndsAt)), h('span', { class: 'table__secondary' }, 'Requested')] : '—') },
           { key: 'actions', label: 'Actions', align: 'actions', render: (e) => rowActions(
             editable(e) ? h('a', { class: 'btn btn--sm', href: `#/exams/edit/${encodeURIComponent(e.id)}`, 'aria-label': `Edit ${e.title}` }, icon('edit', { size: 'sm' }), 'Edit') : null,
+            ['scheduled', 'closed'].includes(e.status) ? h('a', { class: 'btn btn--sm', href: `#/exams/monitor/${encodeURIComponent(e.id)}`, 'aria-label': `Monitor ${e.title}` }, icon('activity', { size: 'sm' }), 'Monitor') : null,
             h('a', { class: 'btn btn--sm', href: `#/exams/preview/${encodeURIComponent(e.id)}`, 'aria-label': `Preview ${e.title}` }, icon('eye', { size: 'sm' }), 'Preview'),
             rowButton('Copy', e.title, () => duplicate(e), { iconName: 'plus' }),
             e.status === 'draft' ? rowButton('Delete', e.title, () => remove(e), { iconName: 'trash' }) : null) },
@@ -350,6 +352,29 @@ export function examPreviewRoute(ctx) {
             h('p', { class: 'text-sm text-muted' }, exam.startsAt ? `Scheduled: ${windowOf(exam.startsAt, exam.endsAt)}` : exam.proposedStartsAt ? `Requested: ${windowOf(exam.proposedStartsAt, exam.proposedEndsAt)}` : 'Not scheduled yet.')),
           paperBox)));
       draw();
+    },
+  };
+}
+
+// ------------------------------------------------------------------ live monitoring
+
+export function teacherMonitorRoute(ctx) {
+  return {
+    title: 'Live monitoring',
+    nav: '#/exams/manage',
+    view: async (main, { id }) => {
+      main.append(loadingState());
+      const [S, exam] = await Promise.all([teacherScope(ctx), getMyExam(id).catch(() => null)]);
+      if (!exam || exam.ownerUid !== ctx.profile.id || !['scheduled', 'closed', 'archived'].includes(exam.status)) {
+        render(main, pageHeader('Examination not found'), h('p', {}, 'You can monitor only your own scheduled examinations. ', h('a', { href: '#/exams/manage' }, 'Back to my examinations'), '.'));
+        return;
+      }
+      const students = await listPupils([exam.classId]).catch(() => []);
+      return mountMonitor(ctx, main, {
+        exam, students, teacherUid: ctx.profile.id, className: S.className(exam.classId), subtitle: windowOf(exam.startsAt, exam.endsAt),
+        crumbs: h('nav', { 'aria-label': 'Breadcrumb' }, h('ol', { class: 'breadcrumb' }, h('li', {}, h('a', { href: '#/exams/manage' }, 'Examinations')), h('li', { 'aria-current': 'page' }, `Monitor: ${exam.title}`))),
+        actions: [examBadge(exam), h('a', { class: 'btn', href: `#/exams/preview/${encodeURIComponent(exam.id)}` }, 'Preview paper')],
+      });
     },
   };
 }

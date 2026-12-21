@@ -87,7 +87,9 @@ export function teacherDashboardRoute(ctx) {
           panel('Coming up', upcoming.length
             ? h('ul', { class: 'todo-list' }, upcoming.map((e) => h('li', {},
               h('span', {}, `${e.title} · ${S.className(e.classId)}`, h('span', { class: 'feed__meta' }, ` ${windowState(e) === 'open' ? `open now, closes ${formatDateTime(e.endsAt)}` : formatDateTime(e.startsAt)}`)),
-              h('a', { href: `#/exams/preview/${encodeURIComponent(e.id)}`, 'aria-label': `Preview ${e.title}` }, 'Preview'))))
+              windowState(e) === 'open'
+                ? h('a', { href: `#/exams/monitor/${encodeURIComponent(e.id)}`, 'aria-label': `Monitor ${e.title}` }, 'Monitor')
+                : h('a', { href: `#/exams/preview/${encodeURIComponent(e.id)}`, 'aria-label': `Preview ${e.title}` }, 'Preview'))))
             : emptyState({ iconName: 'calendar', title: 'Nothing scheduled', text: 'Approved and scheduled examinations appear here.' })),
           panel('Needs your attention', attention.length
             ? h('ul', { class: 'todo-list' }, attention.map((e) => h('li', {},
