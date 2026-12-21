@@ -5,7 +5,7 @@
 **Scope:** Basic 1 to Basic 9, Ghana, one school, academic demonstration with a small number of users
 **Repository:** `hannah9794/online-examination-system`
 **Planning branch:** `claude/fervent-hamilton-bdamhf`
-**Status:** Draft for approval. No application source code has been written.
+**Status:** Approved by the project owner on 2026-12-21, with decisions D1–D16 accepted as recommended. Progress is tracked in `docs/PROGRESS.md`.
 
 ---
 
@@ -37,7 +37,7 @@
 | Branches | `main` (Initial commit `db83400`), `claude/fervent-hamilton-bdamhf` (same commit) |
 | Existing files | `README.md` only (title and one-line description) |
 | PR template / CI config | None |
-| Local tooling available for development | Node.js 22, Java runtime (needed by the Firebase Emulator), Chromium + Playwright |
+| Local tooling available for development | Node.js 22, Java runtime (the Firebase Emulator in firebase-tools 16 needs Java 25+), Chromium + Playwright |
 
 The README will be rewritten in Phase 2 with setup, configuration and deployment instructions.
 
@@ -131,6 +131,7 @@ online-examination-system/
 │   │   │                # validate.js, format.js, server-time.js, audit.js, errors.js
 │   │   ├── components/  # sidebar, topbar, data-table, pagination, search-filter,
 │   │   │                # modal, confirm-dialog, toast, form-field, states, stat-card, chart (SVG)
+│   │   ├── pages/       # scripts for standalone pages (login, register, …)
 │   │   ├── services/    # users, students, academics, questions, media, exams,
 │   │   │                # attempts, marking, results, grading, notifications,
 │   │   │                # reports, settings, export
@@ -150,7 +151,8 @@ online-examination-system/
 ├── tests/
 │   ├── rules/        # Security Rules unit tests against the emulator
 │   ├── unit/         # Validators, marking engine, grade calculation
-│   └── e2e/          # Playwright browser tests against emulator + local server
+│   ├── e2e/          # Playwright browser tests against emulator + local server
+│   └── helpers/      # Shared test utilities
 ├── scripts/          # Fictional demo-data seeding against the EMULATOR only
 ├── docs/             # Academic technical documentation (Phase 14), test reports, screenshots
 ├── .gitignore
@@ -670,4 +672,4 @@ None of these need billing information or a paid plan.
 
 ---
 
-*End of Phase 1 plan. No application source code has been generated. Awaiting approval to start Phase 2.*
+*End of Phase 1 plan.*

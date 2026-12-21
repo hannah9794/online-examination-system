@@ -1,0 +1,2 @@
+# Netlify redirects. Missing paths fall through to /404.html automatically.
+/login    /    301

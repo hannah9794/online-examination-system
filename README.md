@@ -1,2 +1,125 @@
-# online-examination-system
-Design and Development of an Online Examination System for Basic Schools in Ghana.
+# BSEMS — Basic School Examination Management System
+
+An online examination system for basic schools in Ghana (Basic 1 to Basic 9), built as an academic project. Administrators, teachers and students each get their own portal for managing classes, setting and taking examinations, marking, and publishing results.
+
+> **Status:** in development. Phase 2 (project structure and Firebase configuration) is complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Front end | HTML5, CSS3, vanilla JavaScript (ES modules, no framework, no build step) |
+| Authentication | Firebase Authentication (email/password) |
+| Database | Cloud Firestore, protected by Firestore Security Rules |
+| Hosting | Netlify (free plan, `*.netlify.app` with HTTPS), deployed from GitHub |
+| Plans | Firebase **Spark** (free), Netlify **Free**, GitHub **Free** — no paid services |
+
+Development-only tools (never shipped to users): Firebase CLI and Emulator Suite, `@firebase/rules-unit-testing`, Playwright, Node's built-in test runner.
+
+## Repository layout
+
+```
+public/                 Everything Netlify serves
+  index.html            Home page (temporary; becomes the login page in Phase 5)
+  404.html
+  admin/ teacher/ student/   Portal shells (from Phase 6 onwards)
+  assets/               CSS, fonts, icons, images
+  js/config/            Public Firebase web configuration
+  js/core/              Firebase initialisation, SDK wrappers, shared utilities
+  js/pages/             Scripts for standalone pages
+  js/components/ services/ portals/ exam/   Filled in later phases
+  _headers _redirects   Netlify security headers and redirects
+firestore.rules         Firestore Security Rules
+firestore.indexes.json  Firestore composite indexes
+firebase.json           Emulator and rules/index deployment settings
+netlify.toml            Netlify settings (publish "public", no build command)
+scripts/                Local dev server, secret scanner
+tests/                  unit/, rules/, e2e/ tests
+docs/                   Progress log and academic documentation
+```
+
+## Running locally
+
+### Prerequisites
+
+- **Node.js 20 or newer**
+- **Java 25 or newer** (required by the Firebase Emulator Suite)
+- For end-to-end tests: Playwright with Chromium (`npm install --no-save playwright && npx playwright install chromium` if it is not already installed)
+
+### Steps
+
+1. Install the dev tools:
+
+   ```bash
+   npm install
+   ```
+
+2. In one terminal, start the local Auth and Firestore emulators. The emulator UI is at http://127.0.0.1:4000.
+
+   ```bash
+   npm run emulators
+   ```
+
+3. In a second terminal, serve the site:
+
+   ```bash
+   npm run serve
+   ```
+
+4. Open http://127.0.0.1:5173/.
+
+When the site runs on `localhost` or `127.0.0.1`, it **always uses the emulators** (project `demo-bsems`). A local session can never read or change the real database.
+
+### Tests
+
+```bash
+npm run test:unit
+```
+
+```bash
+npm run test:rules
+```
+
+```bash
+npm run test:e2e
+```
+
+```bash
+npm run check:secrets
+```
+
+`test:unit` covers logic and configuration and needs no emulator. `test:rules` (Security Rules, from Phase 3) and `test:e2e` (browser tests) start the emulators automatically. `check:secrets` scans every file that could be committed for credentials.
+
+## Connecting a real Firebase project
+
+All of this is done once, by the project owner, in the [Firebase console](https://console.firebase.google.com/), on the free **Spark** plan. Do not upgrade the plan or add billing.
+
+1. Create a project, and decline Google Analytics (it isn't needed).
+2. **Build → Authentication → Get started → Email/Password → Enable.**
+3. **Build → Firestore Database → Create database → production mode.** Choose the location carefully: it cannot be changed later.
+4. **Project settings → Your apps → Web (`</>`) → Register app.** Don't enable Firebase Hosting; Netlify hosts the site.
+5. Copy `apiKey`, `authDomain`, `projectId` and `appId` into `public/js/config/firebase-config.js`.
+
+These web configuration values are **public identifiers, not secrets**. Every visitor's browser receives them, and the data is protected by the Security Rules. **Never** commit service-account keys, CLI tokens, passwords or `.env` files.
+
+Deploying the Security Rules and indexes (from Phase 3 onwards) is done by the owner. Either:
+
+- run this on your own computer, after `npx firebase-tools login` and copying `.firebaserc.example` to `.firebaserc` with your project ID:
+
+  ```bash
+  npx firebase-tools deploy --only firestore
+  ```
+
+- or paste `firestore.rules` into **Firestore → Rules** in the console.
+
+## Security principles
+
+- Every permission is enforced by Firestore Security Rules. Checks in the browser exist only to make the interface helpful.
+- Students never receive answer keys before results are released, and no score is ever calculated in a student's browser.
+- Examination deadlines use the server's clock (`request.time`), not the device clock.
+- Strict Content Security Policy and other security headers (`public/_headers`).
+- Only fictional data is used in development and testing.
+
+## Deployment
+
+The site will be deployed from the `main` branch through Netlify's GitHub integration (Phase 12): publish directory `public`, no build command. The Netlify domain must then be added to **Firebase → Authentication → Settings → Authorised domains**.
