@@ -39,15 +39,13 @@ test('home page is served with the security headers', async () => {
   await context.close();
 });
 
-test('home page reaches the Firestore emulator and the placeholder rules deny access', async () => {
+test('home page reaches the Firestore emulator and reads the public school details', async () => {
   const { context, page, problems } = await openPage('/');
   const status = page.locator('#connection-status');
   await status.and(page.locator('[data-state="success"], [data-state="error"], [data-state="warning"]')).waitFor({ timeout: 20000 });
   assert.equal(await status.getAttribute('data-state'), 'success', await status.textContent());
-  assert.match(await status.textContent(), /local Firestore emulator.*denied by the security rules/);
-  // Firestore logs the permission-denied read; anything else (e.g. CSP violations) is a failure.
-  const unexpected = problems.filter((p) => !/permission|PERMISSION_DENIED|403/i.test(p));
-  assert.deepEqual(unexpected, []);
+  assert.match(await status.textContent(), /^Connected to the local Firestore emulator\. School/);
+  assert.deepEqual(problems, [], 'no console errors (e.g. CSP violations)');
   await context.close();
 });
 

@@ -1,4 +1,4 @@
-// Temporary Phase 2 home page: reports whether the app can reach Firestore.
+// Temporary home page: reports whether the app can reach Firestore.
 // Replaced by the login page in Phase 5.
 import { db, IS_CONFIGURED, USE_EMULATORS } from '../core/firebase.js';
 import { doc, getDocFromServer } from '../core/sdk/firestore.js';
@@ -17,16 +17,12 @@ async function checkConnection() {
   }
   const target = USE_EMULATORS ? 'the local Firestore emulator' : 'Cloud Firestore';
   try {
-    // A server round trip. Placeholder rules deny every read, so "permission-denied"
-    // proves the request reached Firestore and was evaluated by the Security Rules.
-    await getDocFromServer(doc(db, 'settings', 'school'));
-    show('success', `Connected to ${target}.`);
+    // A server round trip to the one document visitors may read (the school's public details).
+    const snap = await getDocFromServer(doc(db, 'settings', 'school'));
+    const school = snap.exists() ? ` School: ${snap.data().name}.` : ' School details have not been set up yet.';
+    show('success', `Connected to ${target}.${school}`);
   } catch (err) {
-    if (err?.code === 'permission-denied') {
-      show('success', `Connected to ${target}. Access is denied by the security rules, as expected at this stage.`);
-    } else {
-      show('error', `Could not reach ${target} (${err?.code || 'unknown error'}).`);
-    }
+    show('error', `Could not reach ${target} (${err?.code || 'unknown error'}).`);
   }
 }
 

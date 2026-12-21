@@ -164,6 +164,8 @@ online-examination-system/
 
 ## 5. Firestore database design
 
+> **As built:** the implemented model and rules are documented in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md), which supersedes this section where they differ (§4 of that document lists every change).
+
 ### 5.1 Review of the proposed collections
 
 | Proposed | Decision | Reason |

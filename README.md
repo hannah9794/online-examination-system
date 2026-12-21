@@ -2,7 +2,7 @@
 
 An online examination system for basic schools in Ghana (Basic 1 to Basic 9), built as an academic project. Administrators, teachers and students each get their own portal for managing classes, setting and taking examinations, marking, and publishing results.
 
-> **Status:** in development. Phase 2 (project structure and Firebase configuration) is complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
+> **Status:** in development. Phases 1–3 (plan, project structure, database and security rules) are complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
 
 ## Technology
 
@@ -29,11 +29,11 @@ public/                 Everything Netlify serves
   js/pages/             Scripts for standalone pages
   js/components/ services/ portals/ exam/   Filled in later phases
   _headers _redirects   Netlify security headers and redirects
-firestore.rules         Firestore Security Rules
+firestore.rules         Firestore Security Rules (see docs/DATA_MODEL.md)
 firestore.indexes.json  Firestore composite indexes
 firebase.json           Emulator and rules/index deployment settings
 netlify.toml            Netlify settings (publish "public", no build command)
-scripts/                Local dev server, secret scanner
+scripts/                Local dev server, emulator seed data (fictional), secret scanner
 tests/                  unit/, rules/, e2e/ tests
 docs/                   Progress log and academic documentation
 ```
@@ -66,7 +66,15 @@ docs/                   Progress log and academic documentation
    npm run serve
    ```
 
-4. Open http://127.0.0.1:5173/.
+4. Optionally, load the fictional demonstration school into the emulators. Run this while the emulators are running:
+
+   ```bash
+   npm run seed
+   ```
+
+   It prints demo sign-ins. They exist **only in the local emulator** and use the password `Demo-pass-2026`. The seeded data includes an admin, three teachers, 18 students in Basic 4, 6 and 9, a pending account request, and a Basic 6 Mathematics test that is open for three hours from the moment of seeding.
+
+5. Open http://127.0.0.1:5173/.
 
 When the site runs on `localhost` or `127.0.0.1`, it **always uses the emulators** (project `demo-bsems`). A local session can never read or change the real database.
 
@@ -88,7 +96,7 @@ npm run test:e2e
 npm run check:secrets
 ```
 
-`test:unit` covers logic and configuration and needs no emulator. `test:rules` (Security Rules, from Phase 3) and `test:e2e` (browser tests) start the emulators automatically. `check:secrets` scans every file that could be committed for credentials.
+`test:unit` covers logic and configuration and needs no emulator. `test:rules` (Security Rules: 78 allow/deny cases) and `test:e2e` (browser tests) start the emulators automatically. `check:secrets` scans every file that could be committed for credentials.
 
 ## Connecting a real Firebase project
 
@@ -102,7 +110,7 @@ All of this is done once, by the project owner, in the [Firebase console](https:
 
 These web configuration values are **public identifiers, not secrets**. Every visitor's browser receives them, and the data is protected by the Security Rules. **Never** commit service-account keys, CLI tokens, passwords or `.env` files.
 
-Deploying the Security Rules and indexes (from Phase 3 onwards) is done by the owner. Either:
+Deploying the Security Rules and indexes is done by the project owner. The demo seed script is for the emulators only and must never be pointed at the real project. Either:
 
 - run this on your own computer, after `npx firebase-tools login` and copying `.firebaserc.example` to `.firebaserc` with your project ID:
 

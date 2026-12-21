@@ -17,8 +17,13 @@ test('all SDK wrapper modules pin the same Firebase version as package.json', ()
   }
 });
 
-test('placeholder security rules deny everything until Phase 3', () => {
-  assert.match(read('firestore.rules'), /allow read, write: if false;/);
+test('security rules never grant unconditional access or use a catch-all match', () => {
+  const rules = read('firestore.rules').replace(/\/\/.*$/gm, '');
+  const allow = String.raw`\ballow\s+(?:read|write|get|list|create|update|delete)(?:\s*,\s*\w+)*`;
+  assert.doesNotMatch(rules, new RegExp(allow + String.raw`\s*:\s*if\s+true\s*;`));
+  assert.doesNotMatch(rules, new RegExp(allow + String.raw`\s*;`), 'every allow needs a condition');
+  assert.ok((rules.match(new RegExp(allow, 'g')) ?? []).length > 50, 'rules were found');
+  assert.doesNotMatch(rules, /\{[a-zA-Z]+=\*\*\}/, 'no recursive wildcard matches');
 });
 
 test('netlify publishes public/ with no build step', () => {

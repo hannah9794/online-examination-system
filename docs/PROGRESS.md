@@ -5,8 +5,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | Phase | Status |
 |---|---|
 | 1. Architecture and planning | Completed — plan approved by the project owner (decisions D1–D16 accepted with recommended defaults) |
-| 2. Project structure and Firebase configuration | Completed — awaiting owner review |
-| 3. Database architecture and security rules | Not started |
+| 2. Project structure and Firebase configuration | Completed — approved by the project owner |
+| 3. Database architecture and security rules | Completed in the emulator — awaiting owner review; deployment to the real project pending |
 | 4. Shared design system | Not started |
 | 5. Authentication | Not started |
 | 6. Administrator portal | Not started |
@@ -71,3 +71,67 @@ In this environment the Firebase SDK is served to the browser from `node_modules
 
 - `npm audit` reports 7 moderate advisories, all in transitive dependencies of `firebase-tools` (`glob`, `minimatch`). These are development-only tools and are never shipped to the website. The suggested `npm audit fix --force` would downgrade firebase-tools, so they're left until upstream fixes them.
 - firebase-tools 16 requires **Java 25+**. Java 25 was installed in the development environment, and the README states the requirement.
+
+---
+
+## Phase 3 — Database architecture and security rules
+
+### Completed
+
+- **`firestore.rules`:** full role-based rules for all 19 collections. They cover:
+  - account approval and suspension, and blocking self-assigned roles
+  - teacher scope by assigned class and subject
+  - the exam, results and publication workflows
+  - exam timing by server time (window, duration, 60 s grace)
+  - one attempt per student, frozen after submission
+  - answer-key protection
+  - audited admin actions (`getAfter`), an append-only audit log
+  - public school details for the login page
+  - field-level validation on every write
+- **`firestore.indexes.json`:** 18 composite indexes, and automatic indexing switched off for 7 bulky fields.
+- **`docs/DATA_MODEL.md`:** the as-built data model, the workflows, the changes from the plan and their reasons, and residual risks.
+- **`scripts/seed-emulator.mjs` (`npm run seed`):** a fictional demonstration school for the **local emulators only**. It refuses non-`demo-` projects.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Security Rules (Firestore emulator) | `npm run test:rules` | **78 / 78 passed** |
+| Unit (headers, config, rules hygiene, indexes) | `npm run test:unit` | **12 / 12 passed** |
+| End-to-end (Chromium + Auth/Firestore emulators + seed data) | `npm run test:e2e` | **9 / 9 passed** |
+| Secret scan | `npm run check:secrets` | **Passed** |
+
+**Rules tests by area:**
+- users and approval: 19
+- academics: 8
+- question bank and images: 7
+- exams: 13
+- attempts and timing: 13
+- results: 10
+- audit, settings and notifications: 8
+
+**Plan risks with explicit tests:** S1 (self-promotion), S2 (answer keys), S3 (student records), S4 (score tampering), S5 (deadline), S6 (duplicate attempt and resubmission), S7 (early access), S10 (suspension), S11 (scraping through list queries), S12 (audit forgery).
+
+**Mutation check.** To confirm the deny tests really detect weaknesses, three rules were deliberately weakened in turn:
+- the role-on-registration check;
+- the attempt deadline check;
+- the result `published` check.
+
+Each was caught by the intended test (S1, S5 and published-results respectively). The rules were then restored, and the full suite passes.
+
+**End-to-end with seed data.** Real emulated sign-ins from the browser confirmed that:
+- a seeded student can start the open test, read a paper containing no answers, is refused the answer key, can submit, and is refused a resubmission;
+- a teacher sees only their own class's students;
+- a pending account reads only its own profile;
+- the admin sees pending approvals and student counts.
+
+### Pending (needs the project owner)
+
+- Create the real Firebase project and send its public web config (listed under Phase 2).
+- Deploy `firestore.rules` and `firestore.indexes.json` to the real project, using the README instructions. Not possible from this environment without your Firebase login.
+
+### Known issues / notes
+
+- Residual risks the rules cannot cover are listed in `docs/DATA_MODEL.md` §5. For example, the exam builder must strip answers from the paper; this will be unit-tested in Phase 7.
+- The grading bands in the seed data are **fictional examples** (decision D6). Replace them with the school's official bands through the admin portal (Phase 6).
+- The temporary home page now reads the public `settings/school` document to confirm the connection, instead of relying on a refused read.
