@@ -1,8 +1,11 @@
 // Teacher portal entry point.
-import { startPortal, placeholder, passwordRoute } from '../portal.js';
+import { startPortal, passwordRoute } from '../portal.js';
 import { questionBankRoute, questionEditorRoute } from './views/questions.js';
 import { teacherDashboardRoute, myClassesRoute, mySubjectsRoute, studentsRoute } from './views/home.js';
 import { profileRoute } from '../profile.js';
+import {
+  submissionsRoute, examSubmissionsRoute, markingListRoute, markPupilRoute, classResultsRoute, examResultsRoute, analysisRoute, submitRoute,
+} from './views/marking.js';
 import { manageExamsRoute, schedulingRequestsRoute, examBuilderRoute, examPreviewRoute, teacherMonitorRoute } from './views/exams.js';
 
 const NAV = [
@@ -21,8 +24,6 @@ const NAV = [
   { id: 'settings', label: 'Settings', icon: 'settings', children: [
     { label: 'Profile', href: '#/settings/profile' }, { label: 'Password', href: '#/settings/password' }] },
 ];
-
-const P = (title, phase, desc) => placeholder(title, phase, desc);
 
 startPortal({
   role: 'teacher',
@@ -44,11 +45,15 @@ startPortal({
     '/exams/monitor/:id': teacherMonitorRoute(ctx),
     '/exams/manage': manageExamsRoute(ctx),
     '/exams/requests': schedulingRequestsRoute(ctx),
-    '/exams/submissions': P('Submissions', 10),
-    '/exams/marking': P('Manual marking', 10),
-    '/results/classes': P('Class results', 10),
-    '/results/analysis': P('Performance analysis', 10),
-    '/results/submit': P('Submit results for approval', 10),
+    '/exams/submissions': submissionsRoute(ctx),
+    '/exams/submissions/:id': examSubmissionsRoute(ctx),
+    '/exams/marking': markingListRoute(ctx),
+    '/exams/marking/:id/:studentId': markPupilRoute(ctx),
+    '/results/classes': classResultsRoute(ctx),
+    '/results/exam/:id': examResultsRoute(ctx),
+    '/results/analysis': analysisRoute(ctx),
+    '/results/analysis/:id': analysisRoute(ctx),
+    '/results/submit': submitRoute(ctx),
     '/settings/profile': profileRoute(ctx),
     '/settings/password': passwordRoute(ctx),
   }),

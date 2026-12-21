@@ -21,7 +21,7 @@ import { mountMonitor } from '../../monitor.js';
 
 const STATUS_TONE = { draft: 'draft', submitted: 'pending', approved: 'approved', scheduled: 'scheduled', rejected: 'returned', closed: 'closed', archived: 'archived' };
 export const examBadge = (e) => statusBadge(STATUS_TONE[e.status] ?? e.status, EXAM_STATUS[e.status]);
-const windowOf = (s, e) => (s ? `${formatDateTime(s)} – ${formatDateTime(e)}` : '—');
+export const windowOf = (s, e) => (s ? `${formatDateTime(s)} – ${formatDateTime(e)}` : '—');
 const editable = (e) => ['draft', 'rejected'].includes(e.status);
 const opts = (o) => Object.entries(o).map(([value, label]) => ({ value, label }));
 
@@ -35,7 +35,7 @@ const select = (options, value, extra = {}) => h('select', { class: 'select', ..
 
 // ------------------------------------------------------------------ manage
 
-function examList(ctx, { caption, pick, empty, columns }) {
+export function examList(ctx, { caption, pick, empty, columns }) {
   let S;
   const list = createListView({
     caption,

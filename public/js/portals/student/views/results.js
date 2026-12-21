@@ -2,7 +2,7 @@
 // Only published results are readable (Security Rules). Correct answers appear only when the
 // school has released them; no marks are worked out in the pupil's browser.
 import { h, render, icon } from '../../../core/dom.js';
-import { formatDate, formatDateTime, formatPercent, formatNumber, plural } from '../../../core/format.js';
+import { formatDate, formatDateTime, formatPercent, formatNumber, plural, formatMark } from '../../../core/format.js';
 import { subjectPerformance, overallSummary } from '../../../core/student-exams.js';
 import { emptyState, errorState, loadingState, badge, alertBox } from '../../../components/states.js';
 import { createDataTable } from '../../../components/data-table.js';
@@ -19,7 +19,7 @@ const ALL = '';
 /** A table (first child: its caption) that scrolls sideways inside its panel on small screens. */
 const tableIn = (...kids) => h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': kids[0]?.textContent ?? 'Table' },
   h('table', { class: 'table' }, ...kids));
-const scoreText = (r) => (r.absent ? 'Absent' : `${formatNumber(r.totalScore, Number.isInteger(r.totalScore) ? 0 : 1)} / ${r.maxScore}`);
+const scoreText = (r) => (r.absent ? 'Absent' : `${formatMark(r.totalScore)} / ${r.maxScore}`);
 
 /** Published results with exam titles (exam metadata the pupil may read). */
 async function loadResults(ctx) {
@@ -110,7 +110,7 @@ export function resultDetailRoute(ctx) {
 
       const marksOf = (qid) => {
         const p = per[qid];
-        return p ? `${formatNumber(p.awarded, Number.isInteger(p.awarded) ? 0 : 1)} / ${p.max}` : '—';
+        return p ? `${formatMark(p.awarded)} / ${p.max}` : '—';
       };
       const big = (label, value) => h('div', { class: 'result-figure' }, h('span', { class: 'result-figure__label' }, label), h('span', { class: 'result-figure__value' }, value));
 

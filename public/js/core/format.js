@@ -32,6 +32,11 @@ export function formatNumber(n, digits = 0) {
   return Number.isFinite(n) ? n.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—';
 }
 
+/** A mark: up to 2 decimals, without trailing zeros ("9", "9.5", "9.75"). */
+export function formatMark(n) {
+  return Number.isFinite(n) ? n.toLocaleString(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : '—';
+}
+
 export function formatPercent(n, digits = 0) {
   return Number.isFinite(n) ? `${formatNumber(n, digits)}%` : '—';
 }

@@ -89,6 +89,12 @@ Automatic indexing is **switched off** for these bulky fields, which are never q
 
 This saves storage and write cost on the free tier.
 
+**Shape of `results.perQuestion`** (written by the marking engine, `public/js/core/marking.js`): one entry per question id, `{ awarded, max, auto, marked, comment }`.
+- `auto: true` means the marks come from automatic marking (multiple choice, true/false, multiple response, matching, fill in the blank); `autoScore` is their sum.
+- `auto: false` means a teacher mark (short answer, theory, or an automatic mark the teacher changed, which also has `override: true`); `manualScore` is their sum.
+- `marked: false` means the teacher still has to confirm or award it (a short-answer suggestion also has `suggested: true` and a `note`).
+- `status` is `final` once every entry is marked, otherwise `draft`. A pupil with no handed-in attempt has `absent: true`, an empty `perQuestion` and 0.
+
 ## 4. Changes from the approved plan
 
 | Area | Plan | As built | Reason |

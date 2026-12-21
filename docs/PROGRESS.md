@@ -10,10 +10,10 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 4. Shared design system | Completed — approved by the project owner |
 | 5. Authentication | Completed in the emulator — approved by the project owner |
 | 6. Administrator portal | Completed in the emulator — approved by the project owner |
-| 7. Teacher portal | Completed in the emulator — approved by the project owner (submissions, marking and results pages are Phase 10) |
+| 7. Teacher portal | Completed in the emulator — approved by the project owner (its marking and results pages were added in Phase 10) |
 | 8. Student portal | Completed in the emulator — approved by the project owner |
-| 9. Examination engine | Completed in the emulator — awaiting owner review (marking and results are Phase 10) |
-| 10. Marking and results | Not started |
+| 9. Examination engine | Completed in the emulator — approved by the project owner |
+| 10. Marking and results | Completed in the emulator — awaiting owner review |
 | 11. Integration and quality assurance | Not started |
 | 12. Netlify deployment | Not started |
 | 13. Live testing | Not started |
@@ -672,7 +672,7 @@ A pupil can now sit an examination from start to hand-in. The **Security Rules d
 
 ### Pending
 
-- Marking (automatic marking by the teacher's or admin's browser, manual marking of short and theory answers), moderation and publishing results: Phase 10.
+- ~~Marking and publishing results~~ — done in Phase 10.
 - The owner actions listed under Phase 5 still apply (the rules and indexes did not change in this phase).
 
 ### Known issues / notes
@@ -682,4 +682,118 @@ A pupil can now sit an examination from start to hand-in. The **Security Rules d
 - **When offline, the Firebase SDK tries to load a small test image from google.com,** which the strict security policy blocks. This is harmless and appears only in the browser console.
 - **The device copy is kept in the browser of the device used.** If a pupil changes device while offline, unsaved answers stay on the first device until it connects again.
 - **Reference codes** are short, readable codes derived from the attempt; they are for the pupil to quote, not a security feature.
+
+---
+
+## Phase 10 — Marking and results
+
+Results now flow from handed-in papers to pupils:
+1. the teacher marks (automatically, then by hand);
+2. the teacher submits;
+3. the administrator approves or returns them;
+4. the administrator publishes, optionally releasing the correct answers.
+
+There is no free trusted server on the Spark plan, so **marks are computed in the teacher's browser**, which is allowed to read the answer key. The **Security Rules check every stored result**:
+- only the exam's owner may write it, and only while marking is open;
+- only for a pupil the exam was set for;
+- the total must equal automatic + teacher marks and must not exceed the exam's marks;
+- there are no teacher changes after submission;
+- pupils can read a result only after publication.
+
+Nothing a pupil's browser computes is ever stored as a mark.
+
+### Completed
+
+- **Marking engine** (`public/js/core/marking.js`, pure functions):
+  - multiple choice and true/false: exact match;
+  - multiple response: all-or-nothing, or partial credit if the question allows it (right choices minus wrong choices, as a share of the right answers, never below 0);
+  - matching: credit for each correct pair;
+  - fill in the blank: credit for each blank; answers are compared after trimming, collapsing spaces, Unicode normalising and ignoring case (unless the question is case-sensitive), and any accepted alternative counts;
+  - short answer: a **suggested** mark (full marks if it matches an accepted answer), which the teacher must confirm;
+  - theory: marked by the teacher, with the marking guide shown;
+  - a blank answer gets 0 with nothing to confirm;
+  - partial marks are rounded down to hundredths, so they never add up to more than the question is worth;
+  - percentage, grade and remark come from the examination's grading scheme.
+- **Submissions** (teacher › Examinations › Submissions): every examination that has been held. Each one opens a page with four steps:
+  1. **Start marking.**
+  2. **Run automatic marking.** It marks every handed-in or timed-out paper. Once the window has closed, pupils who never handed in are recorded as absent. Running it again keeps the teacher's marks, changes and comments.
+  3. **Manual marking**, which shows how many pupils still have questions to mark.
+  4. **Submit for approval.** Disabled until the window has ended, nobody is still writing, every pupil has a result and nothing is left to mark. The page lists exactly what is missing.
+
+  The page also lists each pupil with their attempt (handed in, time ran out, writing, did not sit), score and marking state.
+- **Manual marking:**
+  - one pupil per page, showing the question, the pupil's answer and the correct answer or marking guide;
+  - a marks box (0 to the question's marks, quarter marks allowed) and an optional comment for each question;
+  - automatic marks can be changed, which is shown as "Changed by you";
+  - "Save and next pupil" jumps to the next pupil with questions to mark; there is also "Save and stay", a pupil picker, previous/next pupil buttons, and progress such as "Pupil 2 of 6 · 3 pupils still to mark";
+  - a theory question left empty stays "to mark";
+  - every save is recorded in the audit log, with the old and new marks.
+- **Class results:**
+  - every examination with results, with the class average;
+  - per examination: each pupil's score, percentage, grade, remark and marking state;
+  - pupils who sat, class average, highest and lowest, and pass rate (50%+);
+  - CSV export, protected against spreadsheet formulas.
+- **Performance analysis:**
+  - pupils marked, average and median, highest and lowest, and pass rate;
+  - a chart of the average mark per question, as a share of its marks, naming the three questions pupils found hardest;
+  - the spread of scores in 10-point bands, and the number of pupils per grade;
+  - every chart has a "Show as table" view;
+  - a warning appears while some answers are still unmarked.
+- **Submit for approval:** every examination being marked, with its checklist and a Submit button. A note from the administrator is shown when results come back. Submitted results are listed under "Waiting for the administrator".
+- **Administrator side** (built in Phase 6, now tested with real teacher-marked results): approve, return with a note, correct a mark (audited), publish (optionally releasing answers), and unpublish.
+- **Pupils:** a published result shows the score, grade, the teacher's comment for each question, and (if released) the paper with the correct answers.
+- **Rules tightened:** a group examination accepts results only for the pupils it was set for.
+- **Marks shown consistently:** up to two decimals without trailing zeros ("9", "9.5", "9.75") on both teacher and pupil pages.
+
+### Tests executed (2026-12-21, in the Claude Code cloud environment)
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **93 / 93 passed** (12 new for the marking engine) |
+| Security Rules | `npm run test:rules` | **80 / 80 passed** (1 new: group examinations take results only for their pupils) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **105 / 105 passed** (4 new for Phase 10) |
+| Secret scan | `npm run check:secrets` | **Passed** (157 files) |
+
+**What the new unit tests cover:**
+- every question type;
+- partial credit, including "never below 0";
+- normalisation (spaces, case, full-width letters) and case-sensitive blanks;
+- short-answer suggestions;
+- blank answers;
+- rounding that never exceeds a question's marks;
+- totals, percentage and grade under **both** default grading schemes, which give different grades for the same score;
+- teacher marks, overrides and comments kept when automatic marking runs again;
+- absent and timed-out pupils;
+- the submit checklist;
+- per-question statistics.
+
+**What the Phase 10 end-to-end tests cover** (real browser, real rules, fictional data):
+- **Teacher marking:**
+  - on an examination that has been held, with pupils who handed in, ran out of time, handed in a blank paper, were still writing, or never started: start marking, then automatic marking. The server values are checked, including absent pupils and no result for the pupil still writing;
+  - the checklist blocks submission;
+  - manual marking refuses 5 out of 4, then saves 3.5 with a comment (total, percentage, grade and audit entry checked);
+  - a short-answer suggestion is confirmed;
+  - the late attempt is closed in live monitoring and marked by running automatic marking again, with the teacher's marks kept;
+  - submit, after which the marking page is read-only and the rules refuse a change.
+- **Approval cycle:**
+  - the pupil cannot read the result before publication;
+  - the administrator returns the results with a note, and the teacher sees the note, changes a mark and resubmits;
+  - the administrator approves and publishes with answers released;
+  - the pupil sees 9.5 / 10 and the teacher's comment, but not a classmate's result.
+- **Class results and analysis:** the class average, table rows and CSV contents, and the per-question chart values (including the hardest question).
+- **Access:** another teacher sees "not found" and is refused the results and the answer key.
+- **Layout:** the marking page on a 360 px phone has no sideways scrolling.
+- **Accessibility:** axe finds no serious violations on the submissions page, the marking page, class results, analysis and submit pages.
+
+### Pending
+
+- Integration and quality assurance across all portals (Phase 11), then Netlify deployment (Phase 12).
+- The owner actions listed under Phase 5 still apply. **The rules changed in this phase (one condition on results), so deploy them again.** The indexes did not change.
+
+### Known issues / notes
+
+- **Residual risk (as stated in the plan):** an approved teacher could enter wrong marks. This is limited by administrator approval, the audit log of every mark change, and the lock after submission.
+- **Individual per-question entries are not checked by the rules.** Only the totals, the owner and the lock are. The administrator sees the totals when approving.
+- **"Submit for approval" requirements are checked in the browser.** The rules only check the order of the status steps. An incomplete submission would still need the administrator's approval, and they can return it.
+- **Marking very large classes:** automatic marking writes all results in one batch, which allows up to about 490 pupils per examination. That is well above a basic school class.
 
