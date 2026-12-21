@@ -67,7 +67,7 @@ test('exam approvals: approve and schedule a submitted exam; the window is valid
   await page.locator('main h1', { hasText: 'E2E Science Quiz' }).waitFor();
   // Staff preview shows the paper with the correct answer marked.
   await page.locator('.question-preview li.is-correct', { hasText: '36' }).waitFor();
-  await page.getByText('Accepted answers: 25; twenty-five; twenty five').waitFor();
+  await page.getByText('Answer: 25 / twenty-five / twenty five').waitFor();
 
   await page.getByRole('button', { name: 'Approve and schedule' }).click();
   const d = page.getByRole('dialog');

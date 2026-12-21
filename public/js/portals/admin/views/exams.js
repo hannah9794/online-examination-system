@@ -17,6 +17,7 @@ import {
   watchAttempts, timeOutAttempt, attemptDeadline,
 } from '../../../services/exams.js';
 import { pageHeader } from '../../portal.js';
+import { answerSummary } from '../../../components/question-view.js';
 import { rowActions, headerButton, confirmThen } from '../lib.js';
 
 const GRACE_MS = 60_000;
@@ -169,8 +170,7 @@ function questionView(q, i, key, media) {
     q.mediaId && media.get(q.mediaId) && h('img', { class: 'question-preview__img', src: media.get(q.mediaId).dataUrl, alt: media.get(q.mediaId).alt }),
     q.options?.length ? h('ul', { class: 'question-preview__options' }, q.options.map((o) => h('li', { class: isCorrect(o.id) ? 'is-correct' : null },
       isCorrect(o.id) ? h('span', { class: 'visually-hidden' }, 'Correct answer: ') : null, o.text))) : null,
-    q.pairs?.length ? h('ul', { class: 'question-preview__options' }, q.pairs.map((p) => h('li', {}, `${p.left ?? p.prompt ?? ''} → ${p.right ?? p.match ?? ''}`))) : null,
-    k.acceptedAnswers?.length ? h('p', { class: 'text-sm' }, h('strong', {}, 'Accepted answers: '), k.acceptedAnswers.join('; ')) : null,
+    !['mcq', 'true_false', 'multi_response', 'theory'].includes(q.type) ? h('p', { class: 'question-preview__answer' }, h('strong', {}, 'Answer: '), answerSummary(q, k)) : null,
     k.markingGuide ? h('p', { class: 'text-sm' }, h('strong', {}, 'Marking guide: '), k.markingGuide) : null);
 }
 
