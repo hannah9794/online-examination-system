@@ -2,6 +2,9 @@
 import { startPortal, placeholder, passwordRoute } from '../portal.js';
 import { runSetupIfNeeded } from './views/setup.js';
 import { approvalsRoute } from './views/approvals.js';
+import { classesRoute, subjectsRoute, yearsRoute, termsRoute } from './views/academics.js';
+import { enrolmentsRoute, assignmentsRoute } from './views/placement.js';
+import { studentsRoute, teachersRoute } from './views/people.js';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
@@ -35,15 +38,15 @@ startPortal({
   beforeStart: runSetupIfNeeded,
   routes: (ctx) => ({
     '/dashboard': P6('Dashboard', 'School-wide totals, active examinations, pending approvals and recent activity.'),
-    '/users/students': P6('Students'),
-    '/users/teachers': P6('Teachers'),
+    '/users/students': studentsRoute(ctx),
+    '/users/teachers': teachersRoute(ctx),
     '/users/approvals': approvalsRoute(ctx),
-    '/academics/classes': P6('Classes'),
-    '/academics/subjects': P6('Subjects'),
-    '/academics/years': P6('Academic years'),
-    '/academics/terms': P6('Terms'),
-    '/academics/enrolments': P6('Enrolments'),
-    '/academics/assignments': P6('Teacher assignments'),
+    '/academics/classes': classesRoute(ctx),
+    '/academics/subjects': subjectsRoute(ctx),
+    '/academics/years': yearsRoute(ctx),
+    '/academics/terms': termsRoute(ctx),
+    '/academics/enrolments': enrolmentsRoute(ctx),
+    '/academics/assignments': assignmentsRoute(ctx),
     '/exams/manage': P6('Manage examinations'),
     '/exams/approvals': P6('Examination approvals'),
     '/exams/schedule': P6('Examination schedule'),
