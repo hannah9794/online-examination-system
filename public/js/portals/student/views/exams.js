@@ -1,5 +1,5 @@
 // Student dashboard and Examinations › Available now, Upcoming, History, plus one exam's details.
-// Large text and simple cards for younger pupils (D14). Starting an exam is the exam room (Phase 9).
+// Large text and simple cards for younger pupils (D14). Start/Continue opens the exam room (exam.html).
 import { h, render, icon } from '../../../core/dom.js';
 import { formatDateTime, formatPercent, plural } from '../../../core/format.js';
 import { classifyExams, isAssigned, ATTEMPT_LABEL } from '../../../core/student-exams.js';
@@ -43,9 +43,14 @@ function examCard(e, S, kind) {
     h('p', { class: 'exam-card__meta' }, h('span', {}, `${e.durationMinutes} minutes · ${plural(e.questionCount, 'question')} · ${plural(e.totalMarks, 'mark')}`)),
     e.result ? h('p', { class: 'exam-card__result' }, h('strong', {}, 'Result: '), resultText(e.result)) : null,
     h('div', { class: 'exam-card__actions' },
+      kind === 'available' ? enterLink(e, e.state) : null,
       h('a', { class: 'btn', href: `#/exams/view/${encodeURIComponent(e.id)}`, 'aria-label': `See details of ${e.title}` }, 'See details'),
       e.result ? h('a', { class: 'btn', href: `#/results/view/${encodeURIComponent(e.id)}`, 'aria-label': `See result of ${e.title}` }, 'See result') : null));
 }
+
+/** Start or continue in the exam room (a focused page without the portal menu). */
+const enterLink = (e, state) => h('a', { class: 'btn btn--primary', href: `/student/exam.html?id=${encodeURIComponent(e.id)}`,
+  'aria-label': `${state === 'in_progress' ? 'Continue' : 'Start'} ${e.title}` }, icon('play', { size: 'sm' }), state === 'in_progress' ? 'Continue' : 'Start');
 
 const cardList = (items, S, kind, empty) => (items.length
   ? h('ul', { class: 'exam-cards' }, items.map((e) => examCard(e, S, kind)))
@@ -154,8 +159,10 @@ export function examDetailRoute(ctx) {
       const item = sorted[kind][0];
       const row = (label, value) => [h('dt', {}, label), h('dd', {}, value)];
       const next = kind === 'available'
-        ? alertBox({ type: 'info', title: item.state === 'in_progress' ? 'You have started this examination' : 'This examination is open',
-          message: 'The exam room, where you answer the questions, is added in the next build phase (Phase 9). Until then you can read the details here.' })
+        ? h('div', { class: 'stack' },
+          alertBox({ type: 'info', title: item.state === 'in_progress' ? 'You have started this examination' : 'This examination is open',
+            message: item.state === 'in_progress' ? 'Your time is running. Continue where you stopped.' : 'Read the instructions, then press Start when you are ready.' }),
+          h('div', {}, enterLink(exam, item.state)))
         : kind === 'upcoming'
           ? alertBox({ type: 'info', title: 'Not open yet', message: `It opens on ${formatDateTime(exam.startsAt)}. Come back then.` })
           : alertBox({ type: item.state === 'submitted' ? 'success' : 'warning', title: ATTEMPT_LABEL[item.state],

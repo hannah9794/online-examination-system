@@ -107,7 +107,8 @@ test('exam lists and details: available, upcoming, history with states; other pu
   await page.locator('main h1', { hasText: 'Class Test 1' }).waitFor();
   await page.getByText('Answer all questions. You have 30 minutes.').waitFor();
   await page.getByText('This examination is open').waitFor();
-  await page.getByText(/added in the next build phase \(Phase 9\)/).waitFor();
+  const enter = page.locator('main').getByRole('link', { name: 'Start Basic 6 Mathematics — Class Test 1' });
+  assert.equal(await enter.getAttribute('href'), '/student/exam.html?id=demo-live');
 
   await page.goto(`${E.base}/student/#/exams/view/grp-other`);
   await page.locator('main h1', { hasText: 'Examination not found' }).waitFor();

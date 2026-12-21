@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GH" data-portal="student">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examination — BSEMS</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/utilities.css">
+  <script type="module" src="/js/portals/student/exam-room.js"></script>
+</head>
+<body class="exam-page">
+  <a class="skip-link" href="#main">Skip to the question</a>
+  <header class="exam-bar">
+    <div class="exam-bar__title">
+      <span class="exam-bar__brand">BSEMS</span>
+      <span class="exam-bar__name" id="exam-name">Examination</span>
+    </div>
+    <div class="exam-bar__status">
+      <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
+      <span class="exam-timer" id="exam-timer" role="timer" aria-label="Time left" hidden></span>
+    </div>
+  </header>
+  <p class="visually-hidden" id="timer-alert" aria-live="assertive"></p>
+  <main class="exam-main" id="main" tabindex="-1">
+    <div class="boot" id="boot" role="status"><span class="spinner" aria-hidden="true"></span><span>Opening the examination…</span></div>
+  </main>
+  <noscript><p>BSEMS needs JavaScript. Please enable it in your browser settings.</p></noscript>
+</body>
+</html>

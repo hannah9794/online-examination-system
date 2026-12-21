@@ -1,6 +1,7 @@
 // Renders one paper question the way a pupil sees it, with accessible native controls.
 // Used by the teacher preview now and by the examination page in Phase 9.
 // The paper never contains answers; staff can pass the answer key to show them.
+import { openDialog } from './dialog.js';
 import { h, uid } from '../core/dom.js';
 import { plural } from '../core/format.js';
 import { QUESTION_TYPES } from '../core/questions.js';
@@ -18,8 +19,10 @@ export function renderQuestion(q, { number, media = null, answer = null, onChang
   const head = h('div', { class: 'qv__head' },
     h('h3', { class: 'qv__number', id: `${id}-n` }, `Question ${number}`),
     h('span', { class: 'qv__marks' }, plural(q.marks, 'mark')));
+  // Tap to enlarge inside the page (browsers block opening data: pictures in a new tab).
   const img = media ? h('figure', { class: 'qv__figure' },
-    h('a', { href: media.dataUrl, target: '_blank', rel: 'noopener', 'aria-label': `Open the picture larger: ${media.alt}` },
+    h('button', { type: 'button', class: 'qv__zoom', 'aria-label': `Show the picture larger: ${media.alt}`,
+      onclick: () => openDialog({ title: 'Picture', size: 'wide', content: h('img', { class: 'qv__img-large', src: media.dataUrl, alt: media.alt, width: media.width, height: media.height }) }) },
       h('img', { class: 'qv__img', src: media.dataUrl, alt: media.alt, width: media.width, height: media.height })),
     h('figcaption', { class: 'text-sm text-muted' }, 'Tap the picture to see it larger.')) : null;
 
