@@ -111,6 +111,7 @@
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table .actions { text-align: right; white-space: nowrap; width: 1%; }
+.table .actions .cluster { flex-wrap: nowrap; justify-content: flex-end; }
 .table__sort {
   display: inline-flex; align-items: center; gap: var(--sp-1); padding: 0; border: 0; background: none;
   color: inherit; font: inherit; font-weight: inherit;
@@ -204,3 +205,8 @@ a.stat:hover { border-color: var(--c-primary-muted); }
 .tabs__tab { padding: var(--sp-2) var(--sp-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--c-text-muted); font-weight: var(--fw-medium); white-space: nowrap; }
 .tabs__tab:hover { color: var(--c-text); }
 .tabs__tab[aria-selected='true'] { color: var(--c-primary); border-bottom-color: var(--c-primary); }
+
+/* ===================================================================== definition lists */
+.details-list { display: grid; gap: var(--sp-2); margin: 0; font-size: var(--fs-sm); }
+.details-list dt { color: var(--c-text-muted); }
+.details-list dd { margin: 0; color: var(--c-text); font-weight: var(--fw-medium); }

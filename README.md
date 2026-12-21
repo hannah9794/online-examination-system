@@ -2,7 +2,7 @@
 
 An online examination system for basic schools in Ghana (Basic 1 to Basic 9), built as an academic project. Administrators, teachers and students each get their own portal for managing classes, setting and taking examinations, marking, and publishing results.
 
-> **Status:** in development. Phases 1–4 (plan, project structure, database and security rules, design system) are complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
+> **Status:** in development. Phases 1–5 (plan, project structure, database and security rules, design system, authentication) are complete. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
 
 ## Technology
 
@@ -20,9 +20,10 @@ Development-only tools (never shipped to users): Firebase CLI and Emulator Suite
 
 ```
 public/                 Everything Netlify serves
-  index.html            Home page (temporary; becomes the login page in Phase 5)
+  index.html            Sign-in page
+  register.html, pending.html, forgot-password.html, auth-action.html, change-password.html   Account pages
   404.html
-  admin/ teacher/ student/   Portal shells (from Phase 6 onwards)
+  admin/ teacher/ student/   Role portals (guarded; sections are filled in from Phase 6)
   assets/               CSS (design tokens and components), Inter font, SVG icon sprite
   styleguide.html       Hidden component reference (fictional data)
   js/config/            Public Firebase web configuration
@@ -76,7 +77,7 @@ docs/                   Progress log and academic documentation
 
    It prints demo sign-ins. They exist **only in the local emulator** and use the password `Demo-pass-2026`. The seeded data includes an admin, three teachers, 18 students in Basic 4, 6 and 9, a pending account request, and a Basic 6 Mathematics test that is open for three hours from the moment of seeding.
 
-5. Open http://127.0.0.1:5173/. The component style guide is at http://127.0.0.1:5173/styleguide.html (see [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)).
+5. Open http://127.0.0.1:5173/ and sign in, for example as `admin@demo.bsems.test`, `k.mensah@demo.bsems.test` (teacher) or the pupil username `BS-2026-0007`. Emails sent by the Auth emulator (verification, password reset) are not delivered: their links appear in the emulator log and in the Emulator UI at http://127.0.0.1:4000/auth. The component style guide is at http://127.0.0.1:5173/styleguide.html (see [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)).
 
 When the site runs on `localhost` or `127.0.0.1`, it **always uses the emulators** (project `demo-bsems`). A local session can never read or change the real database.
 
@@ -131,5 +132,15 @@ Deploying the Security Rules and indexes is done by the project owner. The demo 
 - Only fictional data is used in development and testing.
 
 ## Deployment
+
+### First administrator (real Firebase project)
+
+There is deliberately no "first user becomes admin" route. To create the first administrator:
+
+1. Request an account on the deployed site (it starts as `pending`).
+2. In the Firebase console → Firestore → `users/<your uid>`, set `role` to `admin` and `status` to `active`. Only project members can do this; the console bypasses the rules.
+3. Sign in again. The **first-run setup** wizard asks for the school details and creates the system settings. Every later administrator is approved inside the app.
+
+For password-reset and verification emails to open BSEMS, set **Authentication → Templates → Customise action URL** to `https://<your-site>.netlify.app/auth-action.html`.
 
 The site will be deployed from the `main` branch through Netlify's GitHub integration (Phase 12): publish directory `public`, no build command. The Netlify domain must then be added to **Firebase → Authentication → Settings → Authorised domains**.

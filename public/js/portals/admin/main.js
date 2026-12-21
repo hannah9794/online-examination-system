@@ -1,0 +1,65 @@
+// Administrator portal entry point.
+import { startPortal, placeholder, passwordRoute } from '../portal.js';
+import { runSetupIfNeeded } from './views/setup.js';
+import { approvalsRoute } from './views/approvals.js';
+
+const NAV = [
+  { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#/dashboard' },
+  { id: 'users', label: 'Users', icon: 'users', children: [
+    { label: 'Students', href: '#/users/students' }, { label: 'Teachers', href: '#/users/teachers' },
+    { label: 'Account approvals', href: '#/users/approvals' }] },
+  { id: 'academics', label: 'Academics', icon: 'academics', children: [
+    { label: 'Classes', href: '#/academics/classes' }, { label: 'Subjects', href: '#/academics/subjects' },
+    { label: 'Academic years', href: '#/academics/years' }, { label: 'Terms', href: '#/academics/terms' },
+    { label: 'Enrolments', href: '#/academics/enrolments' }, { label: 'Teacher assignments', href: '#/academics/assignments' }] },
+  { id: 'exams', label: 'Examinations', icon: 'exam', children: [
+    { label: 'Manage', href: '#/exams/manage' }, { label: 'Approvals', href: '#/exams/approvals' },
+    { label: 'Schedule', href: '#/exams/schedule' }, { label: 'Live monitoring', href: '#/exams/live' }, { label: 'History', href: '#/exams/history' }] },
+  { id: 'results', label: 'Results', icon: 'results', children: [
+    { label: 'Approvals', href: '#/results/approvals' }, { label: 'Grading schemes', href: '#/results/grading' }, { label: 'Publication', href: '#/results/publication' }] },
+  { id: 'reports', label: 'Reports', icon: 'reports', children: [
+    { label: 'Student performance', href: '#/reports/students' }, { label: 'Class performance', href: '#/reports/classes' },
+    { label: 'Examination reports', href: '#/reports/exams' }, { label: 'Audit logs', href: '#/reports/audit' }] },
+  { id: 'settings', label: 'Settings', icon: 'settings', children: [
+    { label: 'School information', href: '#/settings/school' }, { label: 'System configuration', href: '#/settings/system' },
+    { label: 'Data export and recovery', href: '#/settings/data' }, { label: 'Profile', href: '#/settings/profile' }, { label: 'Password', href: '#/settings/password' }] },
+];
+
+const P6 = (title, desc) => placeholder(title, 6, desc);
+
+startPortal({
+  role: 'admin',
+  portalLabel: 'Administrator',
+  nav: NAV,
+  defaultPath: '/dashboard',
+  beforeStart: runSetupIfNeeded,
+  routes: (ctx) => ({
+    '/dashboard': P6('Dashboard', 'School-wide totals, active examinations, pending approvals and recent activity.'),
+    '/users/students': P6('Students'),
+    '/users/teachers': P6('Teachers'),
+    '/users/approvals': approvalsRoute(ctx),
+    '/academics/classes': P6('Classes'),
+    '/academics/subjects': P6('Subjects'),
+    '/academics/years': P6('Academic years'),
+    '/academics/terms': P6('Terms'),
+    '/academics/enrolments': P6('Enrolments'),
+    '/academics/assignments': P6('Teacher assignments'),
+    '/exams/manage': P6('Manage examinations'),
+    '/exams/approvals': P6('Examination approvals'),
+    '/exams/schedule': P6('Examination schedule'),
+    '/exams/live': P6('Live monitoring'),
+    '/exams/history': P6('Examination history'),
+    '/results/approvals': P6('Result approvals'),
+    '/results/grading': P6('Grading schemes'),
+    '/results/publication': P6('Result publication'),
+    '/reports/students': P6('Student performance'),
+    '/reports/classes': P6('Class performance'),
+    '/reports/exams': P6('Examination reports'),
+    '/reports/audit': P6('Audit logs'),
+    '/settings/school': P6('School information'),
+    '/settings/system': P6('System configuration'),
+    '/settings/data': P6('Data export and recovery'),
+    '/settings/profile': P6('Profile'),
+    '/settings/password': passwordRoute(ctx),
+  }),
+});

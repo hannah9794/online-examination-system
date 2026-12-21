@@ -39,12 +39,19 @@ test('home page is served with the security headers', async () => {
   await context.close();
 });
 
-test('home page reaches the Firestore emulator and reads the public school details', async () => {
+test('sign-in page loads without errors and reads the public school details from the emulator', async () => {
   const { context, page, problems } = await openPage('/');
-  const status = page.locator('#connection-status');
-  await status.and(page.locator('[data-state="success"], [data-state="error"], [data-state="warning"]')).waitFor({ timeout: 20000 });
-  assert.equal(await status.getAttribute('data-state'), 'success', await status.textContent());
-  assert.match(await status.textContent(), /^Connected to the local Firestore emulator\. School/);
+  await page.locator('form input[name="identifier"]').waitFor({ timeout: 20000 });
+  const read = await page.evaluate(async () => {
+    const { db, USE_EMULATORS } = await import('/js/core/firebase.js');
+    const f = await import('/js/core/sdk/firestore.js');
+    try {
+      const snap = await f.getDocFromServer(f.doc(db, 'settings', 'school'));
+      return { ok: true, emulator: USE_EMULATORS, exists: snap.exists() };
+    } catch (e) { return { ok: false, code: e.code }; }
+  });
+  assert.equal(read.ok, true, `public school details readable without signing in (${read.code})`);
+  assert.equal(read.emulator, true);
   assert.deepEqual(problems, [], 'no console errors (e.g. CSP violations)');
   await context.close();
 });

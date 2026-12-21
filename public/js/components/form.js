@@ -17,7 +17,7 @@ export function field(cfg) {
   const type = cfg.type ?? 'text';
   const common = {
     id, name: cfg.name, required: cfg.required, 'aria-describedby': cfg.hint ? hintId : null,
-    autocomplete: cfg.autocomplete, placeholder: cfg.placeholder, ...(cfg.attrs ?? {}),
+    autocomplete: cfg.autocomplete, placeholder: type === 'select' ? null : cfg.placeholder, ...(cfg.attrs ?? {}),
   };
 
   let input;
