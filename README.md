@@ -2,7 +2,7 @@
 
 An online examination system for basic schools in Ghana (Basic 1 to Basic 9), built as an academic project. Administrators, teachers and students each get their own portal for managing classes, setting and taking examinations, marking, and publishing results.
 
-> **Status:** in development. Phases 1–10 (plan, project structure, database and security rules, design system, authentication, administrator, teacher and student portals, the examination engine, and marking and results) are complete in the emulator. See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
+> **Status:** in development. Phases 1–11 (plan, project structure, database and security rules, design system, authentication, administrator, teacher and student portals, the examination engine, marking and results, and integration and QA) are complete in the emulator. The QA results are in [`docs/QA_REPORT.md`](docs/QA_REPORT.md). See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what works today and what is still pending, and [`PROJECT_PLAN.md`](PROJECT_PLAN.md) for the approved architecture and roadmap.
 
 ## Technology
 
@@ -99,7 +99,7 @@ npm run test:e2e
 npm run check:secrets
 ```
 
-`test:unit` covers logic and configuration and needs no emulator. `test:rules` (Security Rules: 80 allow/deny cases) and `test:e2e` (browser tests) start the emulators automatically. `check:secrets` scans every file that could be committed for credentials.
+`test:unit` covers logic and configuration and needs no emulator. `test:rules` (Security Rules: 80 allow/deny cases) and `test:e2e` (browser tests) start the emulators automatically. `check:secrets` scans every file that could be committed for credentials. `qa:weight` measures each portal's first-load size (see `docs/QA_REPORT.md`).
 
 ## Connecting a real Firebase project
 

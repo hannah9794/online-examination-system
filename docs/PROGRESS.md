@@ -13,8 +13,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 7. Teacher portal | Completed in the emulator — approved by the project owner (its marking and results pages were added in Phase 10) |
 | 8. Student portal | Completed in the emulator — approved by the project owner |
 | 9. Examination engine | Completed in the emulator — approved by the project owner |
-| 10. Marking and results | Completed in the emulator — awaiting owner review |
-| 11. Integration and quality assurance | Not started |
+| 10. Marking and results | Completed in the emulator — approved by the project owner |
+| 11. Integration and quality assurance | Completed in the emulator — awaiting owner review (see `docs/QA_REPORT.md`) |
 | 12. Netlify deployment | Not started |
 | 13. Live testing | Not started |
 | 14. Academic technical documentation | Not started |
@@ -797,3 +797,54 @@ Nothing a pupil's browser computes is ever stored as a mark.
 - **"Submit for approval" requirements are checked in the browser.** The rules only check the order of the status steps. An incomplete submission would still need the administrator's approval, and they can return it.
 - **Marking very large classes:** automatic marking writes all results in one batch, which allows up to about 490 pupils per examination. That is well above a basic school class.
 
+---
+
+## Phase 11 — Integration and quality assurance
+
+The full report, with figures, is in [`docs/QA_REPORT.md`](QA_REPORT.md). The saved output of every run is in [`docs/qa/`](qa/).
+
+### Completed
+
+- **Free-tier usage page** (Admin → Settings → Free-tier usage). This was planned in PROJECT_PLAN §8 but had not been built until now. It shows:
+  - the Spark allowances and what happens when one runs out;
+  - a link to the real figures in the Firebase console;
+  - a tested estimate of one examination's reads and writes;
+  - document counts per collection;
+  - tips for keeping usage low.
+- **Closed early counts as ended.** If the administrator closes an examination early, the teacher can mark and submit straight away instead of waiting for the original end time.
+- **No more blocked Google script.** Auth no longer loads Google's pop-up sign-in helper, which BSEMS never uses and the CSP blocked. Every page's console is now clean, and the Lighthouse best-practices score is 100.
+- **Preconnect** to the Firebase SDK host on every page.
+- **Wording:** a stale "built in Phase 9" hint was replaced.
+- **New tests:**
+  - a whole-life journey through the UI across all three portals;
+  - a crawl of every menu page for each role at desktop and phone sizes (errors, sideways scrolling, axe);
+  - a test of the usage page;
+  - unit tests for the usage estimate and the closed-early rule;
+  - a page-weight measurement (`npm run qa:weight`).
+- **Lighthouse** run on the public pages.
+- **Manual cross-browser checklist** written for you (in the QA report).
+
+### Tests run in this phase
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **96 / 96 passed** |
+| Security Rules | `npm run test:rules` | **80 / 80 passed** (rules unchanged) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **110 / 110 passed** (5 new) |
+| Secret scan | `npm run check:secrets` | **Passed** (164 files) |
+| Page weight | `npm run qa:weight` | **Passed**: 330–422 KiB compressed per first load, including the 251 KiB Firebase SDK |
+| Lighthouse (mobile preset) | temporary install, not a dependency | Sign-in page: performance 89, accessibility 100, best practices 100 |
+
+### Pending
+
+- **Manual checks on Firefox, Safari and real phones**, using the checklist in the QA report. Only Chromium is available here.
+- Netlify deployment (Phase 12) and live testing on the real Firebase project (Phase 13).
+- The owner actions listed under Phase 5 still apply. Deploy the rules (they changed in Phases 8 and 10) and the indexes (they changed in Phase 8). **Phase 11 did not change the rules or indexes.**
+
+### Known issues / notes
+
+See §6 of the QA report. The main ones are:
+- tested against the emulators and Chromium only;
+- marking runs in the teacher's browser, protected by the rules, administrator approval and the audit log;
+- LCP is about 3.5 s on simulated slow 4G, because the Firebase SDK loads first;
+- usage figures are an estimate, because the browser cannot read Google's live counters.

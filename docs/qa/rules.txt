@@ -1,0 +1,512 @@
+
+> bsems@0.1.0 test:rules
+> firebase emulators:exec --only firestore --project demo-bsems "node --test --test-concurrency=1 'tests/rules/**/*.test.js'"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-bsems", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+i  firestore: Firestore Emulator logging to firestore-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test --test-concurrency=1 'tests/rules/**/*.test.js'
+TAP version 13
+# Subtest: any active user can read reference data; visitors cannot
+ok 1 - any active user can read reference data; visitors cannot
+  ---
+  duration_ms: 2915.410786
+  type: 'test'
+  ...
+# Subtest: only admins write reference data, and it is validated
+ok 2 - only admins write reference data, and it is validated
+  ---
+  duration_ms: 314.692142
+  type: 'test'
+  ...
+# Subtest: S3: teachers read student records only for their assigned classes
+ok 3 - S3: teachers read student records only for their assigned classes
+  ---
+  duration_ms: 105.5699
+  type: 'test'
+  ...
+# Subtest: S11: teacher list queries must be limited to their own classes
+ok 4 - S11: teacher list queries must be limited to their own classes
+  ---
+  duration_ms: 184.520144
+  type: 'test'
+  ...
+# Subtest: S3: students read only their own student record
+ok 5 - S3: students read only their own student record
+  ---
+  duration_ms: 138.161541
+  type: 'test'
+  ...
+# Subtest: only admins create or edit student records, with the admission number as id
+ok 6 - only admins create or edit student records, with the admission number as id
+  ---
+  duration_ms: 198.039773
+  type: 'test'
+  ...
+# Subtest: enrolment and teaching-assignment ids must match their contents
+ok 7 - enrolment and teaching-assignment ids must match their contents
+  ---
+  duration_ms: 108.022948
+  type: 'test'
+  ...
+# Subtest: enrolments and assignments are visible only to the people concerned
+ok 8 - enrolments and assignments are visible only to the people concerned
+  ---
+  duration_ms: 127.785438
+  type: 'test'
+  ...
+# Subtest: a student starts an open exam assigned to their class
+ok 9 - a student starts an open exam assigned to their class
+  ---
+  duration_ms: 630.30815
+  type: 'test'
+  ...
+# Subtest: S6: a second attempt (re-creating the same attempt) is refused
+ok 10 - S6: a second attempt (re-creating the same attempt) is refused
+  ---
+  duration_ms: 151.145039
+  type: 'test'
+  ...
+# Subtest: S7: exams cannot be started before the window, in other classes, or when excluded
+ok 11 - S7: exams cannot be started before the window, in other classes, or when excluded
+  ---
+  duration_ms: 169.560485
+  type: 'test'
+  ...
+# Subtest: attempts cannot be started for someone else or with forged values
+ok 12 - attempts cannot be started for someone else or with forged values
+  ---
+  duration_ms: 195.921988
+  type: 'test'
+  ...
+# Subtest: S7: the paper becomes readable only with an open attempt; the key never
+ok 13 - S7: the paper becomes readable only with an open attempt; the key never
+  ---
+  duration_ms: 143.829516
+  type: 'test'
+  ...
+# Subtest: autosave works while open and requires server time and an increasing counter
+ok 14 - autosave works while open and requires server time and an increasing counter
+  ---
+  duration_ms: 153.888425
+  type: 'test'
+  ...
+# Subtest: S5: saves and submission after the trusted deadline (+60 s grace) are refused
+ok 15 - S5: saves and submission after the trusted deadline (+60 s grace) are refused
+  ---
+  duration_ms: 140.877211
+  type: 'test'
+  ...
+# Subtest: the grace period accepts a save that arrives just after time is up
+ok 16 - the grace period accepts a save that arrives just after time is up
+  ---
+  duration_ms: 90.105861
+  type: 'test'
+  ...
+# Subtest: S6: after submission the attempt is frozen for the student
+ok 17 - S6: after submission the attempt is frozen for the student
+  ---
+  duration_ms: 108.072936
+  type: 'test'
+  ...
+# Subtest: students cannot change status to timed_out or alter focus-loss counts downwards
+ok 18 - students cannot change status to timed_out or alter focus-loss counts downwards
+  ---
+  duration_ms: 93.000795
+  type: 'test'
+  ...
+# Subtest: attempts are private to the student, the exam owner and admins
+ok 19 - attempts are private to the student, the exam owner and admins
+  ---
+  duration_ms: 266.974047
+  type: 'test'
+  ...
+# Subtest: the exam owner closes an expired attempt as timed out, but not an open one
+ok 20 - the exam owner closes an expired attempt as timed out, but not an open one
+  ---
+  duration_ms: 135.120574
+  type: 'test'
+  ...
+# Subtest: teachers cannot edit students’ answers
+ok 21 - teachers cannot edit students’ answers
+  ---
+  duration_ms: 85.024428
+  type: 'test'
+  ...
+# Subtest: active users append audit entries about themselves
+ok 22 - active users append audit entries about themselves
+  ---
+  duration_ms: 529.057411
+  type: 'test'
+  ...
+# Subtest: S12: audit entries cannot be forged, back-dated, edited or deleted
+ok 23 - S12: audit entries cannot be forged, back-dated, edited or deleted
+  ---
+  duration_ms: 221.238189
+  type: 'test'
+  ...
+# Subtest: only admins read the audit log
+ok 24 - only admins read the audit log
+  ---
+  duration_ms: 120.743166
+  type: 'test'
+  ...
+# Subtest: school details are public; system settings need an active account
+ok 25 - school details are public; system settings need an active account
+  ---
+  duration_ms: 143.3126
+  type: 'test'
+  ...
+# Subtest: only admins change settings, always audited, with validated values
+ok 26 - only admins change settings, always audited, with validated values
+  ---
+  duration_ms: 133.20695
+  type: 'test'
+  ...
+# Subtest: bootstrap: a console-promoted admin can create the initial settings on an empty database
+ok 27 - bootstrap: a console-promoted admin can create the initial settings on an empty database
+  ---
+  duration_ms: 105.36205
+  type: 'test'
+  ...
+# Subtest: notifications reach their audience only
+ok 28 - notifications reach their audience only
+  ---
+  duration_ms: 151.766045
+  type: 'test'
+  ...
+# Subtest: teachers post announcements to their own classes only; admins anywhere
+ok 29 - teachers post announcements to their own classes only; admins anywhere
+  ---
+  duration_ms: 155.018788
+  type: 'test'
+  ...
+# Subtest: a teacher creates a draft exam for a class and subject they are assigned to
+ok 30 - a teacher creates a draft exam for a class and subject they are assigned to
+  ---
+  duration_ms: 451.940268
+  type: 'test'
+  ...
+# Subtest: exam creation outside assignments, pre-scheduled, or for someone else is refused
+ok 31 - exam creation outside assignments, pre-scheduled, or for someone else is refused
+  ---
+  duration_ms: 213.882702
+  type: 'test'
+  ...
+# Subtest: the owner edits a draft and submits it together with the paper and key
+ok 32 - the owner edits a draft and submits it together with the paper and key
+  ---
+  duration_ms: 99.737049
+  type: 'test'
+  ...
+# Subtest: teachers cannot schedule, approve or change the window of their own exam
+ok 33 - teachers cannot schedule, approve or change the window of their own exam
+  ---
+  duration_ms: 116.9977
+  type: 'test'
+  ...
+# Subtest: admin approves and schedules a submitted exam (audited, window ≥ duration)
+ok 34 - admin approves and schedules a submitted exam (audited, window ≥ duration)
+  ---
+  duration_ms: 107.622077
+  type: 'test'
+  ...
+# Subtest: admin exam decisions without an audit entry are refused
+ok 35 - admin exam decisions without an audit entry are refused
+  ---
+  duration_ms: 82.79742
+  type: 'test'
+  ...
+# Subtest: illegal status jumps are refused even for admins
+ok 36 - illegal status jumps are refused even for admins
+  ---
+  duration_ms: 55.845335
+  type: 'test'
+  ...
+# Subtest: the window of an exam that has started cannot be moved
+ok 37 - the window of an exam that has started cannot be moved
+  ---
+  duration_ms: 55.685937
+  type: 'test'
+  ...
+# Subtest: admin can close a live exam
+ok 38 - admin can close a live exam
+  ---
+  duration_ms: 60.50564
+  type: 'test'
+  ...
+# Subtest: students see their class’s scheduled exams only (metadata)
+ok 39 - students see their class’s scheduled exams only (metadata)
+  ---
+  duration_ms: 102.479707
+  type: 'test'
+  ...
+# Subtest: students see a subset exam only when they are in it; lists must say so
+ok 40 - students see a subset exam only when they are in it; lists must say so
+  ---
+  duration_ms: 170.39392
+  type: 'test'
+  ...
+# Subtest: S2/S7: students cannot read papers or answer keys before starting an attempt
+ok 41 - S2/S7: students cannot read papers or answer keys before starting an attempt
+  ---
+  duration_ms: 80.563835
+  type: 'test'
+  ...
+# Subtest: teachers cannot read other teachers’ exams, papers or keys
+ok 42 - teachers cannot read other teachers’ exams, papers or keys
+  ---
+  duration_ms: 74.344924
+  type: 'test'
+  ...
+# Subtest: drafts can be deleted by the owner; scheduled exams cannot
+ok 43 - drafts can be deleted by the owner; scheduled exams cannot
+  ---
+  duration_ms: 59.844257
+  type: 'test'
+  ...
+# Subtest: a teacher creates questions in their assigned subject
+ok 44 - a teacher creates questions in their assigned subject
+  ---
+  duration_ms: 452.474912
+  type: 'test'
+  ...
+# Subtest: questions outside the assigned subject, for another owner, or invalid are refused
+ok 45 - questions outside the assigned subject, for another owner, or invalid are refused
+  ---
+  duration_ms: 129.485257
+  type: 'test'
+  ...
+# Subtest: S2: students can never read the question bank (it contains answers)
+ok 46 - S2: students can never read the question bank (it contains answers)
+  ---
+  duration_ms: 76.114106
+  type: 'test'
+  ...
+# Subtest: teachers see their own questions and those of subjects they teach only
+ok 47 - teachers see their own questions and those of subjects they teach only
+  ---
+  duration_ms: 154.034989
+  type: 'test'
+  ...
+# Subtest: only the owner (or an admin) edits or deletes a question; ownership is fixed
+ok 48 - only the owner (or an admin) edits or deletes a question; ownership is fixed
+  ---
+  duration_ms: 180.377683
+  type: 'test'
+  ...
+# Subtest: images: staff upload validated raster data URLs; SVG and scripts are refused
+ok 49 - images: staff upload validated raster data URLs; SVG and scripts are refused
+  ---
+  duration_ms: 151.850781
+  type: 'test'
+  ...
+# Subtest: images are readable by active users and cannot be modified
+ok 50 - images are readable by active users and cannot be modified
+  ---
+  duration_ms: 180.56918
+  type: 'test'
+  ...
+# Subtest: the exam owner records marks while marking is open
+ok 51 - the exam owner records marks while marking is open
+  ---
+  duration_ms: 515.615686
+  type: 'test'
+  ...
+# Subtest: S4: invalid or inconsistent marks are refused
+ok 52 - S4: invalid or inconsistent marks are refused
+  ---
+  duration_ms: 129.047444
+  type: 'test'
+  ...
+# Subtest: S4: a group examination takes results only for the pupils it was set for
+ok 53 - S4: a group examination takes results only for the pupils it was set for
+  ---
+  duration_ms: 107.491098
+  type: 'test'
+  ...
+# Subtest: S4: marks cannot be written before marking opens or after submission for approval
+ok 54 - S4: marks cannot be written before marking opens or after submission for approval
+  ---
+  duration_ms: 72.876455
+  type: 'test'
+  ...
+# Subtest: S4: students and other teachers can never write results
+ok 55 - S4: students and other teachers can never write results
+  ---
+  duration_ms: 123.747778
+  type: 'test'
+  ...
+# Subtest: teacher submits results for approval; admin approves and publishes with the result flags
+ok 56 - teacher submits results for approval; admin approves and publishes with the result flags
+  ---
+  duration_ms: 149.095449
+  type: 'test'
+  ...
+# Subtest: admin can return results to the teacher, who can then correct them
+ok 57 - admin can return results to the teacher, who can then correct them
+  ---
+  duration_ms: 141.069895
+  type: 'test'
+  ...
+# Subtest: admin mark corrections must be audited
+ok 58 - admin mark corrections must be audited
+  ---
+  duration_ms: 84.421582
+  type: 'test'
+  ...
+# Subtest: students read only their own published results
+ok 59 - students read only their own published results
+  ---
+  duration_ms: 93.543037
+  type: 'test'
+  ...
+# Subtest: answer keys reach students only after publication AND release, and only if they sat it
+ok 60 - answer keys reach students only after publication AND release, and only if they sat it
+  ---
+  duration_ms: 119.296443
+  type: 'test'
+  ...
+# Subtest: answers cannot be released before results are published
+ok 61 - answers cannot be released before results are published
+  ---
+  duration_ms: 59.773286
+  type: 'test'
+  ...
+# Subtest: a new user can register themselves as pending with no role
+ok 62 - a new user can register themselves as pending with no role
+  ---
+  duration_ms: 417.318895
+  type: 'test'
+  ...
+# Subtest: S1: registering with a role is refused
+ok 63 - S1: registering with a role is refused
+  ---
+  duration_ms: 140.702377
+  type: 'test'
+  ...
+# Subtest: S1: registering as active, as admin-requested, or with another email is refused
+ok 64 - S1: registering as active, as admin-requested, or with another email is refused
+  ---
+  duration_ms: 90.562348
+  type: 'test'
+  ...
+# Subtest: nobody can create a profile for another uid by self-registration
+ok 65 - nobody can create a profile for another uid by self-registration
+  ---
+  duration_ms: 58.941824
+  type: 'test'
+  ...
+# Subtest: registration is refused when the admin has disabled self-registration
+ok 66 - registration is refused when the admin has disabled self-registration
+  ---
+  duration_ms: 73.595437
+  type: 'test'
+  ...
+# Subtest: S1: users cannot change their own role, status or links
+ok 67 - S1: users cannot change their own role, status or links
+  ---
+  duration_ms: 118.906616
+  type: 'test'
+  ...
+# Subtest: active users can edit their own display name and phone
+ok 68 - active users can edit their own display name and phone
+  ---
+  duration_ms: 62.486322
+  type: 'test'
+  ...
+# Subtest: pending, suspended and rejected users can read their own profile only
+ok 69 - pending, suspended and rejected users can read their own profile only
+  ---
+  duration_ms: 70.972183
+  type: 'test'
+  ...
+# Subtest: S10: suspended accounts cannot read or write school data
+ok 70 - S10: suspended accounts cannot read or write school data
+  ---
+  duration_ms: 90.98343
+  type: 'test'
+  ...
+# Subtest: admin approves a pending user when the change is audited in the same batch
+ok 71 - admin approves a pending user when the change is audited in the same batch
+  ---
+  duration_ms: 51.512245
+  type: 'test'
+  ...
+# Subtest: admin role/status changes without an audit entry are refused
+ok 72 - admin role/status changes without an audit entry are refused
+  ---
+  duration_ms: 68.355873
+  type: 'test'
+  ...
+# Subtest: admin can suspend another user but never change their own role or status
+ok 73 - admin can suspend another user but never change their own role or status
+  ---
+  duration_ms: 55.252336
+  type: 'test'
+  ...
+# Subtest: an active student account cannot be left without a student link
+ok 74 - an active student account cannot be left without a student link
+  ---
+  duration_ms: 53.127907
+  type: 'test'
+  ...
+# Subtest: admin can provision a student login for someone else (audited)
+ok 75 - admin can provision a student login for someone else (audited)
+  ---
+  duration_ms: 51.391821
+  type: 'test'
+  ...
+# Subtest: admin cannot provision another admin directly
+ok 76 - admin cannot provision another admin directly
+  ---
+  duration_ms: 61.288677
+  type: 'test'
+  ...
+# Subtest: teachers and students cannot change other users
+ok 77 - teachers and students cannot change other users
+  ---
+  duration_ms: 65.956158
+  type: 'test'
+  ...
+# Subtest: profiles are private: students see only themselves, teachers see staff only
+ok 78 - profiles are private: students see only themselves, teachers see staff only
+  ---
+  duration_ms: 148.21028
+  type: 'test'
+  ...
+# Subtest: user documents cannot be deleted from the app
+ok 79 - user documents cannot be deleted from the app
+  ---
+  duration_ms: 66.088356
+  type: 'test'
+  ...
+# Subtest: unauthenticated visitors cannot read any profile
+ok 80 - unauthenticated visitors cannot read any profile
+  ---
+  duration_ms: 48.533121
+  type: 'test'
+  ...
+1..80
+# tests 80
+# suites 0
+# pass 80
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15777.761195
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
