@@ -18,6 +18,11 @@ export {
 import { usernameToEmail, routeFor, PORTAL_PATHS } from './auth-routing.js';
 
 export const IDLE_MINUTES = 30;
+
+// A page restored by Back or Forward from the browser's back/forward cache would show what was on
+// screen before, without running the page guards again (for example after signing out).
+// Reload it instead, so every visit is checked afresh.
+addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
 const ACTIVITY_KEY = 'bsems:lastActivity';
 let signingOut = false;
 

@@ -37,9 +37,15 @@ async function resolveFile(urlPath) {
 
 export async function startServer(port = Number(process.env.PORT) || 5173, host = '127.0.0.1') {
   const rules = parseHeadersFile(await readFile(join(ROOT, '_headers'), 'utf8'));
+  // Exact-path redirects from _redirects ("from to status"), as Netlify applies them.
+  const redirects = new Map((await readFile(join(ROOT, '_redirects'), 'utf8')).split(/\r?\n/)
+    .map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.split(/\s+/)).map(([from, to, status = '301']) => [from, { to, status: Number(status) }]));
   return new Promise((resolveStart) => {
     const server = createServer(async (req, res) => {
       const urlPath = new URL(req.url, 'http://x').pathname;
+      const redirect = redirects.get(urlPath);
+      if (redirect && [301, 302].includes(redirect.status)) { res.writeHead(redirect.status, { Location: redirect.to }).end(); return; }
       let file = await resolveFile(urlPath);
       let status = 200;
       if (!file || /\/_(headers|redirects)$/.test(urlPath)) {
@@ -48,7 +54,8 @@ export async function startServer(port = Number(process.env.PORT) || 5173, host 
       }
       const headers = headersFor(rules, urlPath);
       if (headers.has('Content-Security-Policy')) headers.set('Content-Security-Policy', devCsp(headers.get('Content-Security-Policy')));
-      headers.set('Cache-Control', 'no-store');
+      // Netlify's default for anything without its own rule: cache, but revalidate every time.
+      if (!headers.has('Cache-Control')) headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
       for (const [k, v] of headers) res.setHeader(k, v);
       if (!file) { res.writeHead(404).end('Not found'); return; }
       res.setHeader('Content-Type', TYPES[extname(file.full).toLowerCase()] || 'application/octet-stream');

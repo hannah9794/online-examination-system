@@ -34,7 +34,16 @@ test('CSP allows the Firebase Auth and Firestore endpoints', () => {
   }
 });
 
-test('asset caching applies only under /assets/', () => {
-  assert.equal(headersFor(rules, '/assets/css/base.css').get('Cache-Control'), 'public, max-age=604800');
-  assert.equal(headersFor(rules, '/index.html').get('Cache-Control'), undefined);
+test('long caching only for fonts and images; CSS, JS and HTML are always revalidated', () => {
+  assert.equal(headersFor(rules, '/assets/fonts/inter-latin-wght.woff2').get('Cache-Control'), 'public, max-age=604800');
+  assert.equal(headersFor(rules, '/assets/img/favicon.svg').get('Cache-Control'), 'public, max-age=604800');
+  for (const p of ['/assets/css/base.css', '/js/core/session.js', '/index.html', '/admin/index.html']) {
+    assert.equal(headersFor(rules, p).get('Cache-Control'), undefined, p);
+  }
+});
+
+test('HTTPS is enforced and no frames are allowed in or out', () => {
+  assert.equal(page.get('Strict-Transport-Security'), 'max-age=31536000');
+  assert.equal(csp.get('frame-src'), undefined, 'falls back to default-src: no third-party frames (no pop-up sign-in)');
+  assert.ok(csp.has('upgrade-insecure-requests'));
 });
