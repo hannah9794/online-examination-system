@@ -15,7 +15,7 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 9. Examination engine | Completed in the emulator — approved by the project owner |
 | 10. Marking and results | Completed in the emulator — approved by the project owner |
 | 11. Integration and quality assurance | Completed in the emulator — approved by the project owner (see `docs/QA_REPORT.md`) |
-| 12. Netlify deployment | In progress — site prepared and deployment tools ready; waiting for the owner's Firebase and Netlify steps (see `docs/DEPLOYMENT.md`) |
+| 12. Netlify deployment | In progress — live at https://bsems-demo.netlify.app; first administrator and live verification still to do (see `docs/DEPLOYMENT.md`) |
 | 13. Live testing | Not started |
 | 14. Academic technical documentation | Not started |
 
@@ -918,6 +918,19 @@ These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYM
 7. Create the first administrator.
 
 **Then Claude** runs `verify:deploy` against the live address. Claude will ask you to allow that one host for this sandbox, then save the output in `docs/qa/deploy-verify.txt`.
+
+### Where we stopped (paused by the owner)
+
+| Step | Status |
+|---|---|
+| Merge into `main` (pull request #1) | Done |
+| Security rules and 20 indexes deployed to `bsems-demo` (from Google Cloud Shell) | Done; checked in the console (rules live, indexes enabled) |
+| Netlify site from `main`, made public | Done: **https://bsems-demo.netlify.app** (Netlify's preview shows the BSEMS sign-in page) |
+| Authorised domain `bsems-demo.netlify.app` in Firebase Auth | Done |
+| Custom email action URL (`/auth-action.html`) | **Not set.** The console showed "An error occurred updating action URL" twice, even with the domain authorised. Emails use Firebase's standard handler page, which works. This is cosmetic; retry later. |
+| Email template sender name | Set to "BSEMS" |
+| First administrator (Part I) | **Next**, when the owner says "next" |
+| `verify:deploy` against the live site (Part J) | To do. Needs the owner to approve this sandbox reaching `bsems-demo.netlify.app` |
 
 ### Acceptance (not yet met — needs the live site)
 

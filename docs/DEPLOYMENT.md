@@ -27,11 +27,11 @@ Steps marked **You** need your own Google, GitHub or Netlify sign-in. Steps mark
 | C | Create the database | You | Done |
 | D | Send Claude the four config values | You | Done |
 | — | Put the values in the code, check and test them | Claude | Done |
-| E | Merge the pull request into `main` | You | **Next** |
-| F | Deploy the security rules and indexes | You | |
-| G | Create the Netlify website | You | |
-| H | Connect Firebase to the website address | You | |
-| I | Create the first administrator (you) | You | |
+| E | Merge the pull request into `main` | You | Done |
+| F | Deploy the security rules and indexes | You | Done (rules live; 20 indexes enabled) |
+| G | Create the Netlify website | You | Done: https://bsems-demo.netlify.app (made public) |
+| H | Connect Firebase to the website address | You | Done: authorised domain added. The custom email action URL would not save ("An error occurred updating action URL"), so emails use Firebase's standard page for now. This is cosmetic; retry later. |
+| I | Create the first administrator (you) | You | **Next** (paused by the owner) |
 | J | Check the live website | Claude | |
 
 ---
