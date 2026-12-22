@@ -1,6 +1,8 @@
 // Single place where Firebase is initialised. Every other module imports from here.
 import { initializeApp } from './sdk/app.js';
-import { getAuth, connectAuthEmulator } from './sdk/auth.js';
+import {
+  initializeAuth, connectAuthEmulator, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence,
+} from './sdk/auth.js';
 import {
   initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
 } from './sdk/firestore.js';
@@ -19,7 +21,11 @@ const config = USE_EMULATORS
 
 export const app = IS_CONFIGURED ? initializeApp(config) : null;
 
-export const auth = app ? getAuth(app) : null;
+// initializeAuth rather than getAuth: getAuth also loads Google's pop-up sign-in helper from
+// apis.google.com, which BSEMS never uses (email and password only) and the CSP rightly blocks.
+export const auth = app
+  ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] })
+  : null;
 
 // Persistent cache: keeps data and queued writes in IndexedDB, so exams survive
 // short connection drops and page reloads. Shared safely across tabs.

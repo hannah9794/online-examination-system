@@ -149,6 +149,8 @@ test('submitting for approval needs an ended window, no one writing, a result fo
     exam: { resultStatus: 'none', endsAt: ts(5000) }, roll, now: 2000,
     attempts: [{ status: 'in_progress' }], results: [{ studentId: 'A', status: 'draft' }],
   });
+  assert.deepEqual(submitBlockers({ exam: { ...exam, status: 'closed', endsAt: ts(9000) }, roll, attempts: [], results: roll.map((s) => ({ studentId: s.id, status: 'final' })), now: 2000 }), [],
+    'an examination the administrator closed early counts as ended');
   assert.equal(blockers.length, 5);
   assert.match(blockers.join(' '), /not been started.*not ended.*1 pupil is still writing.*2 pupils have no result.*1 result needs manual marking/);
 });

@@ -144,6 +144,9 @@ export function applyMark(result, qid, { awarded, comment = '' }, maxScore, sche
 /** Questions still waiting for the teacher in one result. */
 export const pendingOf = (result) => Object.values(result?.perQuestion ?? {}).filter((e) => !e.marked).length;
 
+/** Has the examination finished? Its window has passed, or the administrator closed (or archived) it early. */
+export const windowEnded = (exam, now = Date.now()) => ['closed', 'archived'].includes(exam.status) || Boolean(exam.endsAt && now >= exam.endsAt.toMillis());
+
 /**
  * Is an examination's marking ready to submit for approval?
  * @returns {string[]} reasons it is not ready (empty when ready)
@@ -151,7 +154,7 @@ export const pendingOf = (result) => Object.values(result?.perQuestion ?? {}).fi
 export function submitBlockers({ exam, roll, attempts, results, now = Date.now() }) {
   const out = [];
   if (!['marking', 'returned'].includes(exam.resultStatus)) out.push('Marking has not been started.');
-  if (exam.endsAt && now < exam.endsAt.toMillis()) out.push('The examination window has not ended yet.');
+  if (!windowEnded(exam, now)) out.push('The examination window has not ended yet.');
   const writing = attempts.filter((a) => a.status === 'in_progress').length;
   if (writing) out.push(`${writing === 1 ? '1 pupil is' : `${writing} pupils are`} still writing (close their attempts in live monitoring).`);
   const have = new Set(results.map((r) => r.studentId));

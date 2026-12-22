@@ -6,7 +6,7 @@ import {
   collection, doc, getDoc, getDocs, query, where, writeBatch, serverTimestamp, updateDoc,
 } from '../core/sdk/firestore.js';
 import { addAudit } from '../core/audit.js';
-import { buildResult, applyMark } from '../core/marking.js';
+import { buildResult, applyMark, windowEnded } from '../core/marking.js';
 import { userError } from '../components/form-dialog.js';
 import { listPupils, getPaperAndKey } from './teacher.js';
 
@@ -77,7 +77,7 @@ function resultDoc(profile, exam, studentId, fields, previous) {
  */
 export async function autoMark(profile, exam, data, now = Date.now()) {
   if (!['marking', 'returned'].includes(exam.resultStatus)) throw userError('Start marking first.');
-  const ended = exam.endsAt && now >= exam.endsAt.toMillis();
+  const ended = windowEnded(exam, now);
   const attempts = new Map(data.attempts.map((a) => [a.studentId, a]));
   const previous = new Map(data.results.map((r) => [r.studentId, r]));
   const batch = writeBatch(db);

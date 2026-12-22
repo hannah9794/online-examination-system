@@ -1,7 +1,9 @@
 // Settings › School information, System configuration, Data export and recovery, Profile.
 import { h, render } from '../../../core/dom.js';
 import { required, maxLength, minLength, email, phone, numberRange } from '../../../core/validate.js';
-import { plural } from '../../../core/format.js';
+import { plural, formatNumber, formatPercent } from '../../../core/format.js';
+import { SPARK_LIMITS, estimateExamUsage, consoleUsageUrl } from '../../../core/usage.js';
+import { app } from '../../../core/firebase.js';
 import { download, fileName } from '../../../core/csv.js';
 import { field, createForm } from '../../../components/form.js';
 import { alertBox, loadingState } from '../../../components/states.js';
@@ -9,7 +11,7 @@ import { toast } from '../../../components/toast.js';
 import { friendlyError } from '../../../components/form-dialog.js';
 import { getSystem, invalidate } from '../../../services/reference.js';
 import { updateSystem } from '../../../services/academics.js';
-import { getSchool, updateSchool, exportAll, planImport, applyImport, EXPORT_COLLECTIONS, IMPORT_COLLECTIONS } from '../../../services/admin-data.js';
+import { getSchool, updateSchool, exportAll, planImport, applyImport, EXPORT_COLLECTIONS, IMPORT_COLLECTIONS, USAGE_COLLECTIONS, usageFigures } from '../../../services/admin-data.js';
 import { pageHeader } from '../../portal.js';
 import { confirmThen } from '../lib.js';
 
@@ -61,7 +63,7 @@ export function systemRoute(ctx) {
         allowSelfRegistration: field({ name: 'allowSelfRegistration', label: 'Allow people to request accounts on the registration page', type: 'checkbox', value: system?.allowSelfRegistration,
           hint: 'When off, the server refuses new requests; administrators create every account.' }),
         autosaveSeconds: field({ name: 'autosaveSeconds', label: 'Save pupils’ answers every (seconds)', type: 'number', value: system?.autosaveSeconds ?? 15, required: true,
-          attrs: { min: 5, max: 60, step: 1 }, hint: 'Between 5 and 60. Used by the examination page (built in Phase 9).', validators: [required('Autosave interval'), numberRange(5, 60, 'Autosave interval')] }),
+          attrs: { min: 5, max: 60, step: 1 }, hint: 'Between 5 and 60. A longer interval uses fewer free-plan writes; answers are always kept on the pupil’s device in between.', validators: [required('Autosave interval'), numberRange(5, 60, 'Autosave interval')] }),
         maintenanceMode: field({ name: 'maintenanceMode', label: 'Maintenance mode', type: 'checkbox', value: system?.maintenanceMode,
           hint: 'Shows a maintenance notice to teachers and pupils on every page. Administrators are not affected.' }),
       };
@@ -80,6 +82,81 @@ export function systemRoute(ctx) {
           h('div', {}, h('dt', {}, 'Current term'), h('dd', {}, system?.currentTermId ?? 'Not set'))),
         h('p', { class: 'text-sm mb-4' }, 'Change the current year and term under ', h('a', { href: '#/academics/years' }, 'Academic years'), ' and ', h('a', { href: '#/academics/terms' }, 'Terms'), '.'),
         form.form));
+    },
+  };
+}
+
+// ------------------------------------------------------------------ free-tier usage
+
+export function usageRoute() {
+  return {
+    title: 'Free-tier usage',
+    view: async (main) => {
+      main.append(loadingState());
+      const system = await getSystem();
+      const autosave = system?.autosaveSeconds ?? 15;
+      const consoleUrl = consoleUsageUrl(app?.options?.projectId);
+
+      const countsBox = h('div', { 'aria-live': 'polite' }, h('p', { class: 'text-sm text-muted' }, 'Counting uses about one read per 1,000 documents.'));
+      const countBtn = h('button', { type: 'button', class: 'btn', onclick: count }, 'Count documents');
+      async function count() {
+        countBtn.disabled = true;
+        render(countsBox, loadingState('Counting…'));
+        try {
+          const { counts, pictureBytes } = await usageFigures();
+          const mib = pictureBytes / (1024 * 1024);
+          render(countsBox, h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'Stored documents', tabindex: '0' }, h('table', { class: 'table table--compact' },
+            h('caption', { class: 'visually-hidden' }, 'Stored documents'),
+            h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Collection'), h('th', { scope: 'col', class: 'num' }, 'Documents'))),
+            h('tbody', {}, USAGE_COLLECTIONS.map(([name, label]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', { class: 'num' }, formatNumber(counts[name])))),
+              h('tr', {}, h('th', { scope: 'row' }, 'Pictures (stored size)'), h('td', { class: 'num' }, `${formatNumber(mib, 1)} MiB of ${SPARK_LIMITS.storedGiB * 1024} MiB`))))));
+        } catch (err) {
+          console.error(err);
+          render(countsBox, alertBox({ type: 'error', message: friendlyError(err) }));
+        } finally { countBtn.disabled = false; }
+      }
+
+      const f = {
+        pupils: field({ name: 'pupils', label: 'Pupils sitting', type: 'number', value: 40, attrs: { min: 1, max: 1000, step: 1 } }),
+        minutes: field({ name: 'minutes', label: 'Length (minutes)', type: 'number', value: 30, attrs: { min: 5, max: 300, step: 5 } }),
+        questions: field({ name: 'questions', label: 'Questions', type: 'number', value: 30, attrs: { min: 1, max: 200, step: 1 } }),
+        monitors: field({ name: 'monitors', label: 'Live monitoring pages open', type: 'number', value: 1, attrs: { min: 0, max: 10, step: 1 } }),
+      };
+      const out = h('div', { 'aria-live': 'polite' });
+      const estimate = () => {
+        const v = Object.fromEntries(Object.entries(f).map(([k, x]) => [k, Number(x.input.value) || 0]));
+        const e = estimateExamUsage({ ...v, autosaveSeconds: autosave });
+        render(out,
+          h('dl', { class: 'details-list details-list--columns' },
+            h('div', {}, h('dt', {}, 'Writes (about)'), h('dd', {}, `${formatNumber(e.writes)} — ${formatPercent(e.writesShare, 1)} of the daily ${formatNumber(SPARK_LIMITS.writes)}`)),
+            h('div', {}, h('dt', {}, 'Reads (about)'), h('dd', {}, `${formatNumber(e.reads)} — ${formatPercent(e.readsShare, 1)} of the daily ${formatNumber(SPARK_LIMITS.reads)}`))),
+          e.fits ? alertBox({ type: 'success', message: 'This fits comfortably in one day’s free allowance.' })
+            : alertBox({ type: 'warning', message: 'This could use up the day’s free allowance. Split the sitting over two days, use a longer autosave interval, or close monitoring pages you do not need.' }));
+      };
+      Object.values(f).forEach((x) => x.input.addEventListener('input', estimate));
+
+      render(main,
+        pageHeader('Free-tier usage', 'BSEMS runs on Firebase’s free Spark plan. There is no billing account, so nothing can be charged. If a daily allowance runs out, the database refuses requests until it resets at midnight Pacific time (08:00 in Ghana).'),
+        panel('Daily allowances (Cloud Firestore, Spark plan)',
+          h('ul', { class: 'plain-list' },
+            h('li', {}, `${formatNumber(SPARK_LIMITS.reads)} document reads per day`),
+            h('li', {}, `${formatNumber(SPARK_LIMITS.writes)} document writes per day`),
+            h('li', {}, `${formatNumber(SPARK_LIMITS.deletes)} document deletes per day`),
+            h('li', {}, `${SPARK_LIMITS.storedGiB} GiB of stored data in total`)),
+          h('p', { class: 'text-sm mt-2' }, consoleUrl
+            ? ['The real figures for today are in the Firebase console: ', h('a', { href: consoleUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Firestore usage (opens in a new tab)'), '. A web page cannot read them directly.']
+            : 'The real figures appear in the Firebase console once the system is connected to a Firebase project. (This copy is running on the local emulator.)')),
+        panel('Plan an examination',
+          h('p', { class: 'text-sm' }, `A cautious estimate for one sitting, with answers saved every ${autosave} seconds (set under System configuration).`),
+          h('div', { class: 'form__row mb-4' }, Object.values(f).map((x) => x.el)), out),
+        panel('What is stored', countsBox, h('div', { class: 'mt-2' }, countBtn)),
+        panel('Keeping usage low',
+          h('ul', { class: 'text-sm mt-0' },
+            h('li', {}, 'Pause live monitoring when you are not watching it.'),
+            h('li', {}, 'Lists show 20 rows a page; search instead of paging through everything.'),
+            h('li', {}, 'Keep pictures small. They are shrunk automatically when uploaded.'),
+            h('li', {}, 'Export a backup under Data export and recovery before deleting old records.'))));
+      estimate();
     },
   };
 }

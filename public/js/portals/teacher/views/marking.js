@@ -5,7 +5,7 @@
 import { h, render, icon } from '../../../core/dom.js';
 import { formatDateTime, formatNumber, formatMark, plural } from '../../../core/format.js';
 import { summarise, distribution } from '../../../core/grading.js';
-import { pendingOf, submitBlockers, questionStats } from '../../../core/marking.js';
+import { pendingOf, submitBlockers, questionStats, windowEnded } from '../../../core/marking.js';
 import { toCsv, fileName, download } from '../../../core/csv.js';
 import { createDataTable } from '../../../components/data-table.js';
 import { badge, statusBadge, alertBox, loadingState, emptyState } from '../../../components/states.js';
@@ -79,7 +79,7 @@ export function examSubmissionsRoute(ctx) {
       const draw = () => {
         const attempts = new Map(data.attempts.map((a) => [a.studentId, a]));
         const results = new Map(data.results.map((r) => [r.studentId, r]));
-        const ended = exam.endsAt && Date.now() >= exam.endsAt.toMillis();
+        const ended = windowEnded(exam);
         const open = OPEN_FOR_MARKS.includes(exam.resultStatus);
         const handedIn = data.attempts.filter((a) => a.status !== 'in_progress').length;
         const toMark = data.results.filter((r) => pendingOf(r) > 0);

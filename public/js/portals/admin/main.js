@@ -8,7 +8,7 @@ import { studentsRoute, teachersRoute } from './views/people.js';
 import { manageRoute, approvalsRoute as examApprovalsRoute, scheduleRoute, liveRoute, historyRoute, examDetailRoute, monitorRoute } from './views/exams.js';
 import { dashboardRoute } from './views/dashboard.js';
 import { studentReportRoute, classReportRoute, examReportRoute, auditRoute } from './views/reports.js';
-import { schoolRoute, systemRoute, dataRoute, profileRoute } from './views/settings.js';
+import { schoolRoute, systemRoute, dataRoute, usageRoute, profileRoute } from './views/settings.js';
 import { announcementsRoute } from './views/announcements.js';
 import { resultApprovalsRoute, examResultsRoute, gradingRoute, publicationRoute } from './views/results.js';
 
@@ -32,7 +32,7 @@ const NAV = [
   { id: 'announcements', label: 'Announcements', icon: 'bell', href: '#/announcements' },
   { id: 'settings', label: 'Settings', icon: 'settings', children: [
     { label: 'School information', href: '#/settings/school' }, { label: 'System configuration', href: '#/settings/system' },
-    { label: 'Data export and recovery', href: '#/settings/data' }, { label: 'Profile', href: '#/settings/profile' }, { label: 'Password', href: '#/settings/password' }] },
+    { label: 'Data export and recovery', href: '#/settings/data' }, { label: 'Free-tier usage', href: '#/settings/usage' }, { label: 'Profile', href: '#/settings/profile' }, { label: 'Password', href: '#/settings/password' }] },
 ];
 
 startPortal({
@@ -71,6 +71,7 @@ startPortal({
     '/settings/school': schoolRoute(ctx),
     '/settings/system': systemRoute(ctx),
     '/settings/data': dataRoute(ctx),
+    '/settings/usage': usageRoute(ctx),
     '/settings/profile': profileRoute(ctx),
     '/settings/password': passwordRoute(ctx),
   }),

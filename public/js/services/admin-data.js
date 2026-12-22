@@ -2,7 +2,7 @@
 // announcements, and the manual JSON export / validated import (decision D8).
 import { db } from '../core/firebase.js';
 import {
-  collection, doc, getDocs, getDoc, query, where, orderBy, limit, startAfter, getCountFromServer,
+  collection, doc, getDocs, getDoc, query, where, orderBy, limit, startAfter, getCountFromServer, getAggregateFromServer, sum,
   writeBatch, serverTimestamp, addDoc, deleteDoc, Timestamp,
 } from '../core/sdk/firestore.js';
 import { addAudit } from '../core/audit.js';
@@ -27,6 +27,22 @@ export async function dashboardCounts() {
     count(query(users, where('status', '==', 'pending'))),
   ]);
   return { students, teachers, pending };
+}
+
+/** Collections shown on the free-tier usage page. */
+export const USAGE_COLLECTIONS = [
+  ['users', 'Accounts'], ['students', 'Pupil records'], ['questions', 'Bank questions'], ['media', 'Pictures'], ['exams', 'Examinations'],
+  ['attempts', 'Attempts'], ['results', 'Results'], ['auditLogs', 'Audit log entries'], ['notifications', 'Announcements'],
+];
+
+/**
+ * Document counts (one aggregation read per 1,000 documents each) and the total size of stored pictures.
+ * @returns {{ counts: Record<string, number>, pictureBytes: number }}
+ */
+export async function usageFigures() {
+  const entries = await Promise.all(USAGE_COLLECTIONS.map(async ([name]) => [name, (await getCountFromServer(collection(db, name))).data().count]));
+  const pics = await getAggregateFromServer(collection(db, 'media'), { bytes: sum('bytes') });
+  return { counts: Object.fromEntries(entries), pictureBytes: pics.data().bytes ?? 0 };
 }
 
 /** Results of one term (administrators may read all results). */
