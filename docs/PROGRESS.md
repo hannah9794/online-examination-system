@@ -929,8 +929,29 @@ These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYM
 | Authorised domain `bsems-demo.netlify.app` in Firebase Auth | Done |
 | Custom email action URL (`/auth-action.html`) | **Not set.** The console showed "An error occurred updating action URL" twice, even with the domain authorised. Emails use Firebase's standard handler page, which works. This is cosmetic; retry later. |
 | Email template sender name | Set to "BSEMS" |
-| First administrator (Part I) | **Next**, when the owner says "next" |
+| First administrator (Part I) | Done: the admin portal and first-run setup opened on the live site |
 | `verify:deploy` against the live site (Part J) | To do. Needs the owner to approve this sandbox reaching `bsems-demo.netlify.app` |
+
+### First live check (Part J, first run)
+
+`npm run verify:deploy` reached the live site through a dedicated sandbox environment. It allows only `bsems-demo.netlify.app` and Firebase's three sign-in and database hosts, and the owner approved it.
+
+**36 of 46 checks passed:**
+- HTTPS and every security header;
+- caching, the redirect and the 404 page;
+- the config on the site;
+- portal guards;
+- a real Firebase Auth round trip.
+
+**10 checks failed, all for the same reason.** On the free plan, Netlify adds a "Hosted on Netlify" badge script to every page (`/.netlify/scripts/hud`). The badge builds itself from one inline `<script>` and one inline `<style>`, which our policy blocked, so each page logged two CSP errors. Netlify's own code states that the badge is part of the free plan and cannot be hidden.
+
+**Owner decision: allow the badge.**
+- The CSP now allows exactly those two inline blocks, by sha256 hash. Nothing else changes: still no `unsafe-inline`, and any other inline code, including a changed badge, is still blocked and reported by `verify:deploy`.
+- **Tested locally** by injecting the same tag and script into the local copy: the badge renders on the sign-in page, a portal and the exam room, with no badge-related errors.
+- **Tests after the change:** unit **101 / 101**, end-to-end **112 / 112**, secret scan passed.
+- **Takes effect on the live site** once this branch is merged into `main`. `verify:deploy` is then run again.
+
+The owner has also completed **Part I**: the first administrator (Atiah Hannah) was created on the live site through Request an account and email verification, then promoted in the console. The first-run setup page appeared.
 
 ### Acceptance (not yet met — needs the live site)
 
