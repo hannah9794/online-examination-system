@@ -1,0 +1,16 @@
+/* Printable reports ("Save as PDF" in the browser). */
+@media print {
+  @page { margin: 15mm; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .sidebar, .topbar, .app__backdrop, .toasts, .skip-link, .toolbar, .pagination, .page-header__actions,
+  .btn, .no-print { display: none !important; }
+  .app { display: block; }
+  .main { padding: 0; max-width: none; }
+  .panel, .stat { border-color: #999; break-inside: avoid; }
+  .table thead th { position: static; background: #eee !important; color: #000; }
+  .table th, .table td { border: 1px solid #999; padding: 4pt 6pt; }
+  .badge { border-color: #999; background: none !important; color: #000 !important; }
+  a { color: #000; text-decoration: none; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

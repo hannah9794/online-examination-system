@@ -1,0 +1,13 @@
+Lighthouse 12.8.2 — mobile preset (simulated slow 4G, 4x CPU slowdown), Chromium from /opt/pw-browsers
+Served by scripts/dev-server.mjs (with the production _headers) behind a gzip proxy; the Firebase SDK served gzipped from node_modules (byte-identical to www.gstatic.com) because the CDN host is blocked in this sandbox.
+Lighthouse was installed in a temporary folder only; it is not a project dependency.
+
+login page: performance 89, accessibility 100, best-practices 100
+  FCP 1.6 s | LCP 3.6 s | TBT 10 ms | CLS 0.019 | Total size was 358 KiB
+  audits below 0.9: largest-contentful-paint, largest-contentful-paint-element, render-blocking-resources, unminified-javascript, unused-javascript, bf-cache, network-dependency-tree-insight, render-blocking-insight
+register page: performance 90, accessibility 100, best-practices 100
+  FCP 1.5 s | LCP 3.6 s | TBT 10 ms | CLS 0.018 | Total size was 361 KiB
+  audits below 0.9: largest-contentful-paint, largest-contentful-paint-element, render-blocking-resources, unminified-javascript, unused-javascript, bf-cache, network-dependency-tree-insight, render-blocking-insight
+forgot-password page: performance 91, accessibility 100, best-practices 100
+  FCP 1.6 s | LCP 3.3 s | TBT 0 ms | CLS 0.011 | Total size was 355 KiB
+  audits below 0.9: largest-contentful-paint, largest-contentful-paint-element, render-blocking-resources, unminified-javascript, unused-javascript, bf-cache, network-dependency-tree-insight, render-blocking-insight

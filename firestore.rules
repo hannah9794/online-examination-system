@@ -1,0 +1,732 @@
+rules_version = '2';
+
+// =====================================================================================
+// BSEMS — Cloud Firestore Security Rules
+//
+// These rules are the ONLY trusted authorisation layer (no backend server on Spark).
+// Browser-side checks exist for usability only.
+//
+// Principles
+//  * Deny by default: anything not matched below is refused.
+//  * Roles and account status live in users/{uid}; every rule resolves the caller with me().
+//  * Only ACTIVE accounts can read or write school data (suspension = immediate lock-out).
+//  * Server time (request.time) is the only clock trusted for deadlines and timestamps.
+//  * Sensitive admin changes must be accompanied, in the SAME batch, by an audit log entry
+//    whose id is stored in the changed document's lastAuditId field (auditedNow()).
+//  * Exam deadlines allow GRACE (60 s) for saves already in flight when time runs out.
+// =====================================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- identity helpers
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function docPath(coll, id) { return /databases/$(database)/documents/$(coll)/$(id); }
+
+    function me() { return get(docPath('users', uid())).data; }
+    function hasProfile() { return signedIn() && exists(docPath('users', uid())); }
+    function isActive() { return hasProfile() && me().status == 'active'; }
+    function isRole(r) { return isActive() && me().role == r; }
+    function isAdmin() { return isRole('admin'); }
+    function isTeacher() { return isRole('teacher'); }
+    function isStudent() { return isRole('student'); }
+    function isStaff() { return isAdmin() || isTeacher(); }
+
+    function myStudentId() { return me().get('studentId', null); }
+    function myClassId() { return me().get('classId', null); }
+    function myClassIds() { return me().get('assignedClassIds', []); }
+    function mySubjectIds() { return me().get('assignedSubjectIds', []); }
+
+    // ---------------------------------------------------------------- value helpers
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optStr(v, max) { return v == null || (v is string && v.size() <= max); }
+    function optId(v) { return v == null || str(v, 1, 128); }
+    function intIn(v, min, max) { return v is int && v >= min && v <= max; }
+    function numIn(v, min, max) { return (v is int || v is float) && v >= min && v <= max; }
+    function listMax(v, max) { return v is list && v.size() <= max; }
+    function isDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function optTs(v) { return v == null || v is timestamp; }
+
+    function incoming() { return request.resource.data; }
+    function changedKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // createdAt/updatedAt stamped with server time.
+    function stampedCreate() {
+      return incoming().createdAt == request.time && incoming().updatedAt == request.time;
+    }
+    function stampedUpdate() {
+      return incoming().updatedAt == request.time && incoming().createdAt == resource.data.createdAt;
+    }
+
+    // An audit log written in this same request by this admin about this target.
+    function auditedNow(auditId, targetType, targetId) {
+      let log = getAfter(docPath('auditLogs', auditId)).data;
+      return log.at == request.time
+        && log.actorUid == uid()
+        && log.targetType == targetType
+        && log.targetId == targetId;
+    }
+
+    // ---------------------------------------------------------------- exam timing
+    function examDoc(examId) { return get(docPath('exams', examId)).data; }
+
+    // True while an attempt may still be saved: before min(start + duration, window end) + grace.
+    function attemptOpen(attempt, exam) {
+      return request.time <= attempt.startedAt + duration.value(exam.durationMinutes, 'm') + duration.value(60, 's')
+        && request.time <= exam.endsAt + duration.value(60, 's');
+    }
+
+    // =================================================================== users
+    match /users/{userId} {
+      function isSelf() { return signedIn() && uid() == userId; }
+
+      function allowSelfRegistration() {
+        return !exists(docPath('settings', 'system'))
+          || get(docPath('settings', 'system')).data.allowSelfRegistration == true;
+      }
+
+      function validSelfRegistration() {
+        let d = incoming();
+        return d.keys().hasOnly(['displayName', 'email', 'searchName', 'requestedRole', 'role', 'status', 'phone', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['displayName', 'email', 'searchName', 'requestedRole', 'role', 'status', 'createdAt', 'updatedAt'])
+          && str(d.displayName, 2, 80)
+          && d.searchName == d.displayName.lower()
+          && d.email == request.auth.token.email
+          && d.requestedRole in ['teacher', 'student']
+          && d.role == null
+          && d.status == 'pending'
+          && optStr(d.get('phone', null), 20)
+          && stampedCreate()
+          && allowSelfRegistration();
+      }
+
+      function validSelfUpdate() {
+        let d = incoming();
+        let ch = changedKeys();
+        return ch.hasOnly(['displayName', 'searchName', 'phone', 'mustChangePassword', 'lastLoginAt', 'updatedAt'])
+          && d.updatedAt == request.time
+          && str(d.displayName, 2, 80)
+          && d.searchName == d.displayName.lower()
+          && optStr(d.get('phone', null), 20)
+          && (!ch.hasAny(['mustChangePassword']) || d.mustChangePassword == false)
+          && (!ch.hasAny(['lastLoginAt']) || d.lastLoginAt == request.time);
+      }
+
+      function validUserShape(d) {
+        return d.keys().hasOnly(['displayName', 'email', 'searchName', 'requestedRole', 'role', 'status',
+                                 'studentId', 'classId', 'phone', 'staffNo', 'assignedClassIds', 'assignedSubjectIds',
+                                 'mustChangePassword', 'lastLoginAt', 'approvedBy', 'approvedAt', 'statusReason',
+                                 'lastAuditId', 'createdAt', 'updatedAt'])
+          && str(d.displayName, 2, 80)
+          && d.searchName == d.displayName.lower()
+          && d.role in [null, 'admin', 'teacher', 'student']
+          && d.status in ['pending', 'active', 'suspended', 'rejected', 'disabled']
+          && (d.status != 'active' || d.role != null)
+          && (d.role != 'student' || d.status != 'active' || (str(d.get('studentId', null), 1, 40) && str(d.get('classId', null), 1, 128)))
+          && optStr(d.get('phone', null), 20)
+          && optStr(d.get('staffNo', null), 30)
+          && listMax(d.get('assignedClassIds', []), 50)
+          && listMax(d.get('assignedSubjectIds', []), 50)
+          && optStr(d.get('statusReason', null), 300);
+      }
+
+      // Admin provisions a login for someone else (e.g. a student username account).
+      function validAdminCreate() {
+        let d = incoming();
+        return userId != uid()
+          && validUserShape(d)
+          && str(d.email, 3, 254)
+          && d.role in ['teacher', 'student']
+          && d.status == 'active'
+          && d.requestedRole == d.role
+          && stampedCreate()
+          && auditedNow(d.lastAuditId, 'users', userId);
+      }
+
+      // Admin changes another user's role, status, links or profile. Never their own.
+      function validAdminUpdate() {
+        let d = incoming();
+        return userId != uid()
+          && changedKeys().hasOnly(['displayName', 'searchName', 'phone', 'staffNo', 'role', 'status', 'studentId', 'classId',
+                                    'assignedClassIds', 'assignedSubjectIds', 'mustChangePassword', 'approvedBy',
+                                    'approvedAt', 'statusReason', 'lastAuditId', 'updatedAt'])
+          && validUserShape(d)
+          && d.updatedAt == request.time
+          && auditedNow(d.lastAuditId, 'users', userId);
+      }
+
+      // Own document is readable in every status (needed for the pending/suspended page).
+      allow get: if isSelf() || isAdmin() || (isTeacher() && resource.data.role in ['admin', 'teacher']);
+      allow list: if isAdmin() || (isTeacher() && resource.data.role in ['admin', 'teacher']);
+      allow create: if (isSelf() && validSelfRegistration()) || (isAdmin() && validAdminCreate());
+      allow update: if (isSelf() && isActive() && validSelfUpdate()) || (isAdmin() && validAdminUpdate());
+      allow delete: if false;
+    }
+
+    // =================================================================== students
+    match /students/{studentId} {
+      function validStudent(d) {
+        return d.keys().hasOnly(['firstName', 'lastName', 'otherNames', 'searchName', 'gender', 'dateOfBirth', 'admissionNo',
+                                 'currentClassId', 'currentYearId', 'authUid', 'guardianName', 'guardianPhone', 'status',
+                                 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['firstName', 'lastName', 'searchName', 'gender', 'admissionNo', 'currentClassId', 'currentYearId',
+                              'authUid', 'status', 'createdAt', 'updatedAt'])
+          && str(d.firstName, 1, 50) && str(d.lastName, 1, 50) && optStr(d.get('otherNames', null), 80)
+          && str(d.searchName, 1, 200)
+          && d.gender in ['M', 'F']
+          && (d.get('dateOfBirth', null) == null || isDate(d.dateOfBirth))
+          && d.admissionNo == studentId
+          && str(d.currentClassId, 1, 128) && str(d.currentYearId, 1, 128)
+          && optId(d.authUid)
+          && optStr(d.get('guardianName', null), 100) && optStr(d.get('guardianPhone', null), 20)
+          && d.status in ['active', 'inactive', 'graduated', 'transferred'];
+      }
+
+      allow read: if isAdmin()
+        || (isTeacher() && resource.data.currentClassId in myClassIds())
+        || (isStudent() && resource.data.authUid == uid());
+      allow create: if isAdmin() && validStudent(incoming()) && stampedCreate();
+      allow update: if isAdmin() && validStudent(incoming()) && stampedUpdate();
+      allow delete: if false;
+    }
+
+    // =================================================================== reference data
+    match /classes/{classId} {
+      function valid(d) {
+        return d.keys().hasOnly(['name', 'level', 'stage', 'classTeacherUid', 'yearId', 'active', 'createdAt', 'updatedAt'])
+          && str(d.name, 1, 40) && intIn(d.level, 1, 9)
+          && d.stage in ['lower_primary', 'upper_primary', 'jhs']
+          && optId(d.classTeacherUid) && str(d.yearId, 1, 128) && d.active is bool;
+      }
+      allow read: if isActive();
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      function valid(d) {
+        return d.keys().hasOnly(['name', 'code', 'levels', 'active', 'createdAt', 'updatedAt'])
+          && str(d.name, 1, 60) && str(d.code, 1, 12)
+          && d.levels is list && d.levels.size() >= 1 && d.levels.size() <= 9
+          && d.active is bool;
+      }
+      allow read: if isActive();
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /academicYears/{yearId} {
+      function valid(d) {
+        return d.keys().hasOnly(['label', 'startDate', 'endDate', 'status', 'createdAt', 'updatedAt'])
+          && d.label is string && d.label.matches('^[0-9]{4}/[0-9]{4}$')
+          && isDate(d.startDate) && isDate(d.endDate) && d.endDate > d.startDate
+          && d.status in ['upcoming', 'current', 'closed'];
+      }
+      allow read: if isActive();
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /terms/{termId} {
+      function valid(d) {
+        return d.keys().hasOnly(['yearId', 'name', 'startDate', 'endDate', 'status', 'createdAt', 'updatedAt'])
+          && str(d.yearId, 1, 128) && str(d.name, 1, 40)
+          && isDate(d.startDate) && isDate(d.endDate) && d.endDate > d.startDate
+          && d.status in ['upcoming', 'current', 'closed'];
+      }
+      allow read: if isActive();
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    // Id = {yearId}_{studentId}: one enrolment per student per year.
+    match /enrolments/{enrolmentId} {
+      function valid(d) {
+        return d.keys().hasOnly(['yearId', 'studentId', 'classId', 'status', 'createdAt', 'updatedAt'])
+          && enrolmentId == d.yearId + '_' + d.studentId
+          && str(d.classId, 1, 128)
+          && d.status in ['active', 'completed', 'withdrawn'];
+      }
+      allow read: if isAdmin()
+        || (isTeacher() && resource.data.classId in myClassIds())
+        || (isStudent() && resource.data.studentId == myStudentId());
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    // Id = {yearId}_{teacherUid}_{classId}_{subjectId}: prevents duplicate assignments.
+    match /teachingAssignments/{assignmentId} {
+      function valid(d) {
+        return d.keys().hasOnly(['yearId', 'teacherUid', 'classId', 'subjectId', 'active', 'createdAt', 'updatedAt'])
+          && assignmentId == d.yearId + '_' + d.teacherUid + '_' + d.classId + '_' + d.subjectId
+          && d.active is bool;
+      }
+      allow read: if isAdmin() || (isTeacher() && resource.data.teacherUid == uid());
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /gradingSchemes/{schemeId} {
+      function valid(d) {
+        return d.keys().hasOnly(['name', 'levels', 'bands', 'isDefault', 'createdAt', 'updatedAt'])
+          && str(d.name, 1, 80)
+          && d.levels is list && d.levels.size() >= 1 && d.levels.size() <= 9
+          && d.bands is list && d.bands.size() >= 1 && d.bands.size() <= 12
+          && d.isDefault is bool;
+      }
+      allow read: if isActive();
+      allow create: if isAdmin() && valid(incoming()) && stampedCreate();
+      allow update: if isAdmin() && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin();
+    }
+
+    // =================================================================== question bank
+    // Holds correct answers, so it is never readable by students.
+    match /questions/{questionId} {
+      function valid(d) {
+        return d.keys().hasOnly(['ownerUid', 'subjectId', 'level', 'topic', 'difficulty', 'type', 'stem', 'mediaId', 'options',
+                                 'pairs', 'correct', 'acceptedAnswers', 'caseSensitive', 'marks', 'markingGuide',
+                                 'partialCredit', 'status', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['ownerUid', 'subjectId', 'level', 'type', 'stem', 'marks', 'status', 'createdAt', 'updatedAt'])
+          && str(d.subjectId, 1, 128)
+          && intIn(d.level, 1, 9)
+          && optStr(d.get('topic', null), 100)
+          && d.get('difficulty', 'medium') in ['easy', 'medium', 'hard']
+          && d.type in ['mcq', 'true_false', 'multi_response', 'fill_blank', 'matching', 'short_answer', 'theory']
+          && str(d.stem, 1, 2000)
+          && optId(d.get('mediaId', null))
+          && listMax(d.get('options', []), 10)
+          && listMax(d.get('pairs', []), 10)
+          && listMax(d.get('acceptedAnswers', []), 20)
+          && d.get('caseSensitive', false) is bool
+          && d.get('partialCredit', false) is bool
+          && numIn(d.marks, 0.5, 100)
+          && optStr(d.get('markingGuide', null), 2000)
+          && d.status in ['draft', 'ready', 'archived'];
+      }
+      function isOwner() { return resource.data.ownerUid == uid(); }
+
+      allow read: if isAdmin()
+        || (isTeacher() && (resource.data.ownerUid == uid() || resource.data.subjectId in mySubjectIds()));
+      allow create: if (isAdmin() || (isTeacher() && incoming().subjectId in mySubjectIds()))
+        && incoming().ownerUid == uid() && valid(incoming()) && stampedCreate();
+      allow update: if (isAdmin() || (isTeacher() && isOwner()))
+        && incoming().ownerUid == resource.data.ownerUid && valid(incoming()) && stampedUpdate();
+      allow delete: if isAdmin() || (isTeacher() && isOwner());
+    }
+
+    // =================================================================== media (images)
+    // Images are re-encoded in the browser and stored inline (Cloud Storage is not assumed).
+    // Readable by any active user: images must never contain answers.
+    match /media/{mediaId} {
+      function valid(d) {
+        return d.keys().hasOnly(['ownerUid', 'dataUrl', 'alt', 'width', 'height', 'bytes', 'createdAt', 'updatedAt'])
+          && d.ownerUid == uid()
+          && d.dataUrl is string && d.dataUrl.size() <= 360000
+          && d.dataUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+          && str(d.alt, 1, 250)
+          && intIn(d.width, 1, 4096) && intIn(d.height, 1, 4096)
+          && intIn(d.bytes, 1, 262144);
+      }
+      allow read: if isActive();
+      allow create: if isStaff() && valid(incoming()) && stampedCreate();
+      allow update: if false;
+      allow delete: if isAdmin() || (isTeacher() && resource.data.ownerUid == uid());
+    }
+
+    // =================================================================== examinations
+    match /exams/{examId} {
+      function validContent(d) {
+        return str(d.title, 3, 120)
+          && optStr(d.instructions, 3000)
+          && str(d.subjectId, 1, 128) && str(d.classId, 1, 128) && str(d.yearId, 1, 128) && str(d.termId, 1, 128)
+          && d.type in ['class_test', 'mid_term', 'end_of_term', 'practice']
+          && (d.studentIds == null || listMax(d.studentIds, 200))
+          && intIn(d.durationMinutes, 5, 240)
+          && optTs(d.proposedStartsAt) && optTs(d.proposedEndsAt)
+          && numIn(d.totalMarks, 0, 1000)
+          && intIn(d.questionCount, 0, 200)
+          && d.shuffleQuestions is bool && d.shuffleOptions is bool
+          && str(d.gradingSchemeId, 1, 128);
+      }
+      function allFields() {
+        return ['title', 'instructions', 'subjectId', 'classId', 'yearId', 'termId', 'ownerUid', 'type', 'studentIds',
+                'durationMinutes', 'proposedStartsAt', 'proposedEndsAt', 'startsAt', 'endsAt', 'totalMarks',
+                'questionCount', 'shuffleQuestions', 'shuffleOptions', 'gradingSchemeId', 'status', 'resultStatus',
+                'answersReleased', 'reviewNote', 'approvedBy', 'approvedAt', 'lastAuditId', 'createdAt', 'updatedAt'];
+      }
+      function contentFields() {
+        return ['title', 'instructions', 'subjectId', 'classId', 'yearId', 'termId', 'type', 'studentIds',
+                'durationMinutes', 'proposedStartsAt', 'proposedEndsAt', 'totalMarks', 'questionCount',
+                'shuffleQuestions', 'shuffleOptions', 'gradingSchemeId'];
+      }
+      // Teacher must hold an active assignment for this class and subject in this year.
+      function teaches(d) {
+        let path = docPath('teachingAssignments', d.yearId + '_' + uid() + '_' + d.classId + '_' + d.subjectId);
+        return exists(path) && get(path).data.active == true;
+      }
+      function isOwner() { return isStaff() && resource.data.ownerUid == uid(); }
+
+      function validCreate() {
+        let d = incoming();
+        return d.keys().hasOnly(allFields())
+          && d.keys().hasAll(contentFields().concat(['ownerUid', 'startsAt', 'endsAt', 'status', 'resultStatus', 'answersReleased', 'createdAt', 'updatedAt']))
+          && validContent(d)
+          && d.ownerUid == uid()
+          && d.status == 'draft' && d.resultStatus == 'none' && d.answersReleased == false
+          && d.startsAt == null && d.endsAt == null
+          && stampedCreate()
+          && (isAdmin() || (isTeacher() && teaches(d)));
+      }
+
+      // Owner edits content while in draft/rejected, and may submit it for approval.
+      function validOwnerEdit() {
+        let d = incoming();
+        return isOwner()
+          && resource.data.status in ['draft', 'rejected']
+          && changedKeys().hasOnly(contentFields().concat(['status', 'updatedAt']))
+          && d.status in ['draft', 'submitted']
+          && validContent(d)
+          && d.updatedAt == request.time
+          && (isAdmin() || teaches(d));
+      }
+
+      // Owner moves the marking workflow: none -> marking -> submitted, returned -> marking/submitted.
+      function validOwnerResultStep() {
+        let from = resource.data.resultStatus;
+        let to = incoming().resultStatus;
+        return isOwner()
+          && resource.data.status in ['scheduled', 'closed']
+          && changedKeys().hasOnly(['resultStatus', 'updatedAt'])
+          && incoming().updatedAt == request.time
+          && ((from == 'none' && to == 'marking')
+              || (from in ['marking', 'returned'] && to == 'submitted')
+              || (from == 'returned' && to == 'marking'));
+      }
+
+      function okStatusStep(from, to) {
+        return from == to
+          || (from == 'submitted' && to in ['approved', 'scheduled', 'rejected'])
+          || (from == 'approved' && to in ['scheduled', 'rejected'])
+          || (from == 'scheduled' && to == 'closed')
+          || (from == 'scheduled' && to == 'approved' && request.time < resource.data.startsAt)
+          || (from == 'closed' && to == 'archived');
+      }
+      function okResultStep(from, to) {
+        return from == to
+          || (from == 'submitted' && to in ['approved', 'returned'])
+          || (from == 'approved' && to in ['published', 'returned'])
+          || (from == 'published' && to == 'approved');
+      }
+      // The window cannot be moved once the exam has started.
+      function okWindow(d) {
+        let windowChanged = changedKeys().hasAny(['startsAt', 'endsAt']);
+        return (d.status != 'scheduled'
+                 || (d.startsAt is timestamp && d.endsAt is timestamp
+                     && d.endsAt >= d.startsAt + duration.value(d.durationMinutes, 'm')))
+          && (!windowChanged || resource.data.status != 'scheduled' || request.time < resource.data.startsAt);
+      }
+
+      // Admin approves, schedules, closes, and moves results through approval/publication.
+      function validAdminReview() {
+        let d = incoming();
+        return isAdmin()
+          && changedKeys().hasOnly(['status', 'startsAt', 'endsAt', 'resultStatus', 'answersReleased', 'reviewNote',
+                                    'approvedBy', 'approvedAt', 'lastAuditId', 'updatedAt'])
+          && okStatusStep(resource.data.status, d.status)
+          && okResultStep(resource.data.resultStatus, d.resultStatus)
+          && okWindow(d)
+          && d.answersReleased is bool
+          && (d.answersReleased == false || d.resultStatus == 'published')
+          && optStr(d.get('reviewNote', null), 1000)
+          && d.updatedAt == request.time
+          && auditedNow(d.lastAuditId, 'exams', examId);
+      }
+
+      // Students see metadata (never questions) of their class's scheduled/closed/archived exams that are
+      // assigned to them: the whole class (studentIds == null) or a subset that includes them.
+      // List queries must filter on studentIds == null or studentIds array-contains <own id>.
+      allow read: if isAdmin()
+        || (isStaff() && resource.data.ownerUid == uid())
+        || (isStudent() && resource.data.classId == myClassId() && resource.data.status in ['scheduled', 'closed', 'archived']
+            && (resource.data.studentIds == null || myStudentId() in resource.data.studentIds));
+      allow create: if isStaff() && validCreate();
+      allow update: if validOwnerEdit() || validOwnerResultStep() || validAdminReview();
+      allow delete: if (isOwner() && resource.data.status == 'draft')
+        || (isAdmin() && resource.data.status in ['draft', 'rejected']);
+    }
+
+    // Question paper WITHOUT answers. Readable by a student only during their own open attempt
+    // (or after results are published with answers released).
+    match /examPapers/{examId} {
+      function canEdit() {
+        let exam = examDoc(examId);
+        return (isStaff() && exam.ownerUid == uid() && exam.status in ['draft', 'rejected'])
+          || (isAdmin() && exam.status in ['draft', 'rejected', 'submitted', 'approved']);
+      }
+      function valid(d) {
+        return d.keys().hasOnly(['questions', 'mediaIds', 'updatedAt'])
+          && listMax(d.questions, 200) && listMax(d.mediaIds, 200)
+          && d.updatedAt == request.time;
+      }
+      function studentMayRead() {
+        let exam = examDoc(examId);
+        let attempt = get(docPath('attempts', examId + '_' + myStudentId())).data;
+        return attempt.uid == uid()
+          && ((attempt.status == 'in_progress' && attemptOpen(attempt, exam))
+              || (exam.resultStatus == 'published' && exam.answersReleased == true));
+      }
+
+      allow read: if isAdmin() || (isStaff() && examDoc(examId).ownerUid == uid()) || (isStudent() && studentMayRead());
+      allow create, update: if canEdit() && valid(incoming());
+      allow delete: if canEdit();
+    }
+
+    // Answer key. Students: only after publication AND explicit release, and only if they sat the exam.
+    match /answerKeys/{examId} {
+      function canEdit() {
+        let exam = examDoc(examId);
+        return (isStaff() && exam.ownerUid == uid() && exam.status in ['draft', 'rejected'])
+          || (isAdmin() && exam.status in ['draft', 'rejected', 'submitted', 'approved']);
+      }
+      function valid(d) {
+        return d.keys().hasOnly(['keys', 'updatedAt']) && d.keys is map && d.keys.size() <= 200
+          && d.updatedAt == request.time;
+      }
+      function studentMayRead() {
+        let exam = examDoc(examId);
+        return exam.resultStatus == 'published' && exam.answersReleased == true
+          && exists(docPath('attempts', examId + '_' + myStudentId()));
+      }
+
+      allow read: if isAdmin() || (isStaff() && examDoc(examId).ownerUid == uid()) || (isStudent() && studentMayRead());
+      allow create, update: if canEdit() && valid(incoming());
+      allow delete: if canEdit();
+    }
+
+    // =================================================================== attempts
+    // Id = {examId}_{studentId}: exactly one attempt per student per exam.
+    match /attempts/{attemptId} {
+      function attemptFields() {
+        return ['examId', 'studentId', 'uid', 'classId', 'teacherUid', 'status', 'startedAt', 'answers', 'flagged',
+                'questionOrder', 'lastSavedAt', 'saveCount', 'submittedAt', 'focusLossCount', 'clientInfo',
+                'closedAt', 'closedBy'];
+      }
+
+      function validStart() {
+        let d = incoming();
+        let sid = myStudentId();
+        let exam = examDoc(d.examId);
+        return sid is string
+          && attemptId == d.examId + '_' + sid
+          && d.keys().hasOnly(attemptFields())
+          && d.keys().hasAll(['examId', 'studentId', 'uid', 'classId', 'teacherUid', 'status', 'startedAt', 'answers',
+                              'flagged', 'questionOrder', 'lastSavedAt', 'saveCount', 'submittedAt', 'focusLossCount', 'clientInfo'])
+          && d.studentId == sid && d.uid == uid() && d.classId == myClassId()
+          && d.teacherUid == exam.ownerUid
+          && exam.status == 'scheduled'
+          && exam.classId == myClassId()
+          && (exam.studentIds == null || sid in exam.studentIds)
+          && request.time >= exam.startsAt && request.time < exam.endsAt
+          && d.status == 'in_progress'
+          && d.startedAt == request.time && d.lastSavedAt == request.time
+          && d.answers is map && d.answers.size() == 0
+          && d.flagged is list && d.flagged.size() == 0
+          && listMax(d.questionOrder, 200)
+          && d.saveCount == 0 && d.submittedAt == null && d.focusLossCount == 0
+          && d.clientInfo is map && d.clientInfo.size() <= 5;
+      }
+
+      // Autosave and final submission by the student, only before the trusted deadline.
+      function validSave() {
+        let d = incoming();
+        let r = resource.data;
+        return r.uid == uid()
+          && r.status == 'in_progress'
+          && attemptOpen(r, examDoc(r.examId))
+          && changedKeys().hasOnly(['answers', 'flagged', 'lastSavedAt', 'saveCount', 'focusLossCount', 'status', 'submittedAt'])
+          && d.answers is map && d.answers.size() <= 200
+          && listMax(d.flagged, 200)
+          && d.lastSavedAt == request.time
+          && d.saveCount is int && d.saveCount > r.saveCount
+          && d.focusLossCount is int && d.focusLossCount >= r.focusLossCount
+          && ((d.status == 'in_progress' && d.submittedAt == null)
+              || (d.status == 'submitted' && d.submittedAt == request.time));
+      }
+
+      // Teacher/admin closes an attempt whose deadline has passed without submission.
+      function validTimeout() {
+        let d = incoming();
+        let r = resource.data;
+        return (isAdmin() || (isTeacher() && r.teacherUid == uid()))
+          && r.status == 'in_progress'
+          && !attemptOpen(r, examDoc(r.examId))
+          && changedKeys().hasOnly(['status', 'closedAt', 'closedBy'])
+          && d.status == 'timed_out' && d.closedAt == request.time && d.closedBy == uid();
+      }
+
+      // resource == null lets a student check whether they have started (a get on a missing doc).
+      allow get: if isAdmin()
+        || (isTeacher() && resource.data.teacherUid == uid())
+        || (isStudent() && (resource == null || resource.data.studentId == myStudentId()));
+      allow list: if isAdmin()
+        || (isTeacher() && resource.data.teacherUid == uid())
+        || (isStudent() && resource.data.studentId == myStudentId());
+      allow create: if isStudent() && validStart();
+      allow update: if (isStudent() && validSave()) || validTimeout();
+      allow delete: if false;
+    }
+
+    // =================================================================== results
+    // Id = {examId}_{studentId}. Never writable by students. Locked once submitted for approval.
+    match /results/{resultId} {
+      function resultFields() {
+        return ['examId', 'studentId', 'classId', 'subjectId', 'termId', 'teacherUid', 'perQuestion', 'autoScore',
+                'manualScore', 'totalScore', 'maxScore', 'percentage', 'grade', 'remark', 'absent', 'status',
+                'published', 'markedBy', 'markedAt', 'lastAuditId', 'createdAt', 'updatedAt'];
+      }
+      function validScores(d, exam) {
+        return d.perQuestion is map && d.perQuestion.size() <= 200
+          && numIn(d.autoScore, 0, exam.totalMarks)
+          && numIn(d.manualScore, 0, exam.totalMarks)
+          && numIn(d.totalScore, 0, exam.totalMarks)
+          && d.totalScore == d.autoScore + d.manualScore
+          && d.maxScore == exam.totalMarks
+          && numIn(d.percentage, 0, 100)
+          && optStr(d.grade, 10) && optStr(d.remark, 200)
+          && d.absent is bool
+          && d.status in ['draft', 'final'];
+      }
+      // Teacher (exam owner) records marks while the exam's results are being marked.
+      function validTeacherWrite() {
+        let d = incoming();
+        let exam = examDoc(d.examId);
+        return isStaff()
+          && exam.ownerUid == uid()
+          && exam.resultStatus in ['marking', 'returned']
+          && resultId == d.examId + '_' + d.studentId
+          && d.keys().hasOnly(resultFields())
+          && d.classId == exam.classId && d.subjectId == exam.subjectId && d.termId == exam.termId
+          && d.teacherUid == uid()
+          && get(docPath('students', d.studentId)).data.currentClassId == exam.classId
+          && (exam.studentIds == null || d.studentId in exam.studentIds)
+          && validScores(d, exam)
+          && d.published == false
+          && d.markedBy == uid() && d.markedAt == request.time;
+      }
+      // Admin publishes/unpublishes in the same batch as the exam's resultStatus change.
+      function validAdminPublish() {
+        let d = incoming();
+        return isAdmin()
+          && changedKeys().hasOnly(['published', 'updatedAt'])
+          && d.updatedAt == request.time
+          && d.published is bool
+          && (d.published == false
+              || getAfter(docPath('exams', resource.data.examId)).data.resultStatus == 'published');
+      }
+      // Admin corrects marks; always audited.
+      function validAdminCorrection() {
+        let d = incoming();
+        return isAdmin()
+          && changedKeys().hasOnly(['perQuestion', 'autoScore', 'manualScore', 'totalScore', 'percentage', 'grade',
+                                    'remark', 'absent', 'markedBy', 'markedAt', 'lastAuditId', 'updatedAt'])
+          && validScores(d, examDoc(resource.data.examId))
+          && d.markedBy == uid() && d.markedAt == request.time && d.updatedAt == request.time
+          && auditedNow(d.lastAuditId, 'results', resultId);
+      }
+
+      allow read: if isAdmin()
+        || (isTeacher() && resource.data.teacherUid == uid())
+        || (isStudent() && resource.data.studentId == myStudentId() && resource.data.published == true);
+      allow create: if validTeacherWrite() && stampedCreate();
+      allow update: if (validTeacherWrite() && stampedUpdate()) || validAdminPublish() || validAdminCorrection();
+      allow delete: if false;
+    }
+
+    // =================================================================== notifications
+    match /notifications/{notificationId} {
+      function valid(d) {
+        return d.keys().hasOnly(['title', 'body', 'audienceType', 'audienceValue', 'kind', 'createdBy', 'createdAt', 'expiresAt'])
+          && str(d.title, 1, 120) && str(d.body, 1, 2000)
+          && d.audienceType in ['all', 'role', 'class', 'user']
+          && ((d.audienceType == 'all' && d.audienceValue == null) || (d.audienceType != 'all' && str(d.audienceValue, 1, 128)))
+          && d.kind in ['announcement', 'system']
+          && d.createdBy == uid() && d.createdAt == request.time
+          && optTs(d.expiresAt);
+      }
+      function forMe() {
+        let t = resource.data.audienceType;
+        let v = resource.data.audienceValue;
+        return t == 'all'
+          || (t == 'role' && v == me().role)
+          || (t == 'class' && (v == myClassId() || v in myClassIds()))
+          || (t == 'user' && v == uid())
+          || resource.data.createdBy == uid();
+      }
+      allow read: if isAdmin() || (isActive() && forMe());
+      allow create: if valid(incoming())
+        && (isAdmin()
+            || (isTeacher() && incoming().audienceType == 'class' && incoming().audienceValue in myClassIds()
+                && incoming().kind == 'announcement'));
+      allow update: if false;
+      allow delete: if isAdmin() || (isTeacher() && resource.data.createdBy == uid());
+    }
+
+    // =================================================================== audit logs (append-only)
+    match /auditLogs/{logId} {
+      function valid(d) {
+        return d.keys().hasOnly(['actorUid', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'at'])
+          && d.actorUid == uid()
+          && d.actorRole == me().role
+          && d.at == request.time
+          && d.action is string && d.action.size() <= 60 && d.action.matches('^[a-z]+([.][a-z_]+)+$')
+          && str(d.targetType, 1, 40) && str(d.targetId, 1, 200)
+          && optStr(d.summary, 300)
+          && (me().role != 'student' || d.action.matches('^attempt[.].*'));
+      }
+      allow read: if isAdmin();
+      allow create: if isActive() && valid(incoming());
+      allow update, delete: if false;
+    }
+
+    // =================================================================== settings
+    match /settings/{settingId} {
+      function validSchool(d) {
+        return d.keys().hasOnly(['name', 'motto', 'address', 'district', 'region', 'phone', 'email', 'logoMediaId',
+                                 'lastAuditId', 'updatedAt'])
+          && str(d.name, 2, 120)
+          && optStr(d.get('motto', null), 200) && optStr(d.get('address', null), 300)
+          && optStr(d.get('district', null), 80) && optStr(d.get('region', null), 80)
+          && optStr(d.get('phone', null), 20) && optStr(d.get('email', null), 254)
+          && optId(d.get('logoMediaId', null));
+      }
+      function validSystem(d) {
+        return d.keys().hasOnly(['currentYearId', 'currentTermId', 'allowSelfRegistration', 'autosaveSeconds',
+                                 'maintenanceMode', 'bootstrapLocked', 'lastAuditId', 'updatedAt'])
+          && optId(d.currentYearId) && optId(d.currentTermId)
+          && d.allowSelfRegistration is bool
+          && intIn(d.autosaveSeconds, 5, 60)
+          && d.maintenanceMode is bool
+          && d.bootstrapLocked == true;
+      }
+      function valid(d) {
+        return ((settingId == 'school' && validSchool(d)) || (settingId == 'system' && validSystem(d)))
+          && d.updatedAt == request.time
+          && auditedNow(d.lastAuditId, 'settings', settingId);
+      }
+
+      // School name/logo is public (shown on the login page).
+      allow get: if settingId == 'school' || isActive();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && valid(incoming());
+      allow delete: if false;
+    }
+  }
+}

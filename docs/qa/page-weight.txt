@@ -1,0 +1,47 @@
+
+> bsems@0.1.0 qa:weight
+> firebase emulators:exec --only auth,firestore --project demo-bsems "node --test tests/perf/page-weight.test.js"
+
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-bsems", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+i  firestore: Firestore Emulator logging to firestore-debug.log
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test tests/perf/page-weight.test.js
+TAP version 13
+# Page                         Requests  Ours KiB   SDK KiB Total KiB  Raw KiB  Ready ms (local)
+# Sign-in page                       28     78.2    251.4    329.6   1112.3       153
+# Admin dashboard                    71    170.7    251.4    422.1   1399.7       673
+# Teacher dashboard                  65    158.8    251.4    410.1   1359.3       614
+# Teacher question bank              66    160.6    251.4    411.9   1366.5       431
+# Student dashboard                  48    116.4    251.4    367.7   1224.5       486
+# Student results                    48    116.4    251.4    367.7   1224.5       454
+# Regression guard: 600 KiB compressed per first load (sizes after gzip, fonts and images as stored).
+# Subtest: page weight per portal (fresh load, compressed sizes)
+ok 1 - page weight per portal (fresh load, compressed sizes)
+  ---
+  duration_ms: 14858.632912
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17310.549958
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

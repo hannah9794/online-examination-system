@@ -1,0 +1,614 @@
+
+> bsems@0.1.0 test:unit
+> node --test "tests/unit/**/*.test.js"
+
+TAP version 13
+# Subtest: usernames map to the reserved internal domain; emails pass through
+ok 1 - usernames map to the reserved internal domain; emails pass through
+  ---
+  duration_ms: 0.65564
+  type: 'test'
+  ...
+# Subtest: routeFor sends each role to its own portal and everyone else to the status page
+ok 2 - routeFor sends each role to its own portal and everyone else to the status page
+  ---
+  duration_ms: 0.16705
+  type: 'test'
+  ...
+# Subtest: sanitiseNext accepts only same-origin paths
+ok 3 - sanitiseNext accepts only same-origin paths
+  ---
+  duration_ms: 0.211828
+  type: 'test'
+  ...
+# Subtest: destinationAfterLogin honours ?next only inside the user’s own portal
+ok 4 - destinationAfterLogin honours ?next only inside the user’s own portal
+  ---
+  duration_ms: 0.202594
+  type: 'test'
+  ...
+# Subtest: emulator project id uses the demo- prefix so a real project is never touched
+ok 5 - emulator project id uses the demo- prefix so a real project is never touched
+  ---
+  duration_ms: 1.146308
+  type: 'test'
+  ...
+# Subtest: all SDK wrapper modules pin the same Firebase version as package.json
+ok 6 - all SDK wrapper modules pin the same Firebase version as package.json
+  ---
+  duration_ms: 0.414411
+  type: 'test'
+  ...
+# Subtest: security rules never grant unconditional access or use a catch-all match
+ok 7 - security rules never grant unconditional access or use a catch-all match
+  ---
+  duration_ms: 1.710885
+  type: 'test'
+  ...
+# Subtest: netlify publishes public/ with no build step
+ok 8 - netlify publishes public/ with no build step
+  ---
+  duration_ms: 0.401545
+  type: 'test'
+  ...
+# Subtest: .gitignore excludes credentials and local Firebase bindings
+ok 9 - .gitignore excludes credentials and local Firebase bindings
+  ---
+  duration_ms: 0.167432
+  type: 'test'
+  ...
+# Subtest: brand colours are exactly as specified
+ok 10 - brand colours are exactly as specified
+  ---
+  duration_ms: 1.029594
+  type: 'test'
+  ...
+# Subtest: text contrast text on surface ≥ 4.5:1
+ok 11 - text contrast text on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.289954
+  type: 'test'
+  ...
+# Subtest: text contrast text on bg ≥ 4.5:1
+ok 12 - text contrast text on bg ≥ 4.5:1
+  ---
+  duration_ms: 0.087566
+  type: 'test'
+  ...
+# Subtest: text contrast text on surface-alt ≥ 4.5:1
+ok 13 - text contrast text on surface-alt ≥ 4.5:1
+  ---
+  duration_ms: 0.069562
+  type: 'test'
+  ...
+# Subtest: text contrast text on primary-subtle ≥ 4.5:1
+ok 14 - text contrast text on primary-subtle ≥ 4.5:1
+  ---
+  duration_ms: 0.186809
+  type: 'test'
+  ...
+# Subtest: text contrast text-muted on surface ≥ 4.5:1
+ok 15 - text contrast text-muted on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.106254
+  type: 'test'
+  ...
+# Subtest: text contrast text-muted on bg ≥ 4.5:1
+ok 16 - text contrast text-muted on bg ≥ 4.5:1
+  ---
+  duration_ms: 0.063793
+  type: 'test'
+  ...
+# Subtest: text contrast text-muted on surface-alt ≥ 4.5:1
+ok 17 - text contrast text-muted on surface-alt ≥ 4.5:1
+  ---
+  duration_ms: 0.057182
+  type: 'test'
+  ...
+# Subtest: text contrast text-subtle on surface ≥ 4.5:1
+ok 18 - text contrast text-subtle on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.25143
+  type: 'test'
+  ...
+# Subtest: text contrast text-subtle on bg ≥ 4.5:1
+ok 19 - text contrast text-subtle on bg ≥ 4.5:1
+  ---
+  duration_ms: 0.280074
+  type: 'test'
+  ...
+# Subtest: text contrast primary on surface ≥ 4.5:1
+ok 20 - text contrast primary on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.109006
+  type: 'test'
+  ...
+# Subtest: text contrast primary on bg ≥ 4.5:1
+ok 21 - text contrast primary on bg ≥ 4.5:1
+  ---
+  duration_ms: 0.052729
+  type: 'test'
+  ...
+# Subtest: text contrast primary on primary-subtle ≥ 4.5:1
+ok 22 - text contrast primary on primary-subtle ≥ 4.5:1
+  ---
+  duration_ms: 0.096468
+  type: 'test'
+  ...
+# Subtest: text contrast on-primary on primary ≥ 4.5:1
+ok 23 - text contrast on-primary on primary ≥ 4.5:1
+  ---
+  duration_ms: 0.039011
+  type: 'test'
+  ...
+# Subtest: text contrast on-primary on primary-hover ≥ 4.5:1
+ok 24 - text contrast on-primary on primary-hover ≥ 4.5:1
+  ---
+  duration_ms: 0.030969
+  type: 'test'
+  ...
+# Subtest: text contrast on-primary on primary-active ≥ 4.5:1
+ok 25 - text contrast on-primary on primary-active ≥ 4.5:1
+  ---
+  duration_ms: 0.028636
+  type: 'test'
+  ...
+# Subtest: text contrast nav-text on primary ≥ 4.5:1
+ok 26 - text contrast nav-text on primary ≥ 4.5:1
+  ---
+  duration_ms: 0.029021
+  type: 'test'
+  ...
+# Subtest: text contrast success on success-bg ≥ 4.5:1
+ok 27 - text contrast success on success-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.028767
+  type: 'test'
+  ...
+# Subtest: text contrast warning on warning-bg ≥ 4.5:1
+ok 28 - text contrast warning on warning-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.039115
+  type: 'test'
+  ...
+# Subtest: text contrast error on error-bg ≥ 4.5:1
+ok 29 - text contrast error on error-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.030505
+  type: 'test'
+  ...
+# Subtest: text contrast info on info-bg ≥ 4.5:1
+ok 30 - text contrast info on info-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.029919
+  type: 'test'
+  ...
+# Subtest: text contrast success on surface ≥ 4.5:1
+ok 31 - text contrast success on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.030093
+  type: 'test'
+  ...
+# Subtest: text contrast warning on surface ≥ 4.5:1
+ok 32 - text contrast warning on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.02967
+  type: 'test'
+  ...
+# Subtest: text contrast error on surface ≥ 4.5:1
+ok 33 - text contrast error on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.028624
+  type: 'test'
+  ...
+# Subtest: text contrast info on surface ≥ 4.5:1
+ok 34 - text contrast info on surface ≥ 4.5:1
+  ---
+  duration_ms: 0.027672
+  type: 'test'
+  ...
+# Subtest: text contrast text on success-bg ≥ 4.5:1
+ok 35 - text contrast text on success-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.02837
+  type: 'test'
+  ...
+# Subtest: text contrast text on warning-bg ≥ 4.5:1
+ok 36 - text contrast text on warning-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.028275
+  type: 'test'
+  ...
+# Subtest: text contrast text on error-bg ≥ 4.5:1
+ok 37 - text contrast text on error-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.0281
+  type: 'test'
+  ...
+# Subtest: text contrast text on info-bg ≥ 4.5:1
+ok 38 - text contrast text on info-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.028767
+  type: 'test'
+  ...
+# Subtest: text contrast disabled-text on disabled-bg ≥ 4.5:1
+ok 39 - text contrast disabled-text on disabled-bg ≥ 4.5:1
+  ---
+  duration_ms: 0.027678
+  type: 'test'
+  ...
+# Subtest: form control borders meet 3:1 against the page and surfaces
+ok 40 - form control borders meet 3:1 against the page and surfaces
+  ---
+  duration_ms: 0.091532
+  type: 'test'
+  ...
+# Subtest: danger button text (white on error) ≥ 4.5:1
+ok 41 - danger button text (white on error) ≥ 4.5:1
+  ---
+  duration_ms: 0.080818
+  type: 'test'
+  ...
+# Subtest: CSV cells are quoted and protected against formula injection
+ok 42 - CSV cells are quoted and protected against formula injection
+  ---
+  duration_ms: 0.837747
+  type: 'test'
+  ...
+# Subtest: toCsv writes a header row and CRLF lines
+ok 43 - toCsv writes a header row and CRLF lines
+  ---
+  duration_ms: 0.170223
+  type: 'test'
+  ...
+# Subtest: file names are sanitised
+ok 44 - file names are sanitised
+  ---
+  duration_ms: 0.227288
+  type: 'test'
+  ...
+# Subtest: temporary passwords satisfy the password policy and vary
+ok 45 - temporary passwords satisfy the password policy and vary
+  ---
+  duration_ms: 2.569092
+  type: 'test'
+  ...
+# Subtest: a complete, well-formed config passes
+ok 46 - a complete, well-formed config passes
+  ---
+  duration_ms: 1.035328
+  type: 'test'
+  ...
+# Subtest: the placeholder config in the repository is reported as not filled in
+ok 47 - the placeholder config in the repository is reported as not filled in
+  ---
+  duration_ms: 0.160447
+  type: 'test'
+  ...
+# Subtest: wrong shapes are explained
+ok 48 - wrong shapes are explained
+  ---
+  duration_ms: 0.186268
+  type: 'test'
+  ...
+# Subtest: deadline is the earlier of start + duration and the window close
+ok 49 - deadline is the earlier of start + duration and the window close
+  ---
+  duration_ms: 1.449313
+  type: 'test'
+  ...
+# Subtest: timer uses the server clock offset, not the device clock
+ok 50 - timer uses the server clock offset, not the device clock
+  ---
+  duration_ms: 0.149137
+  type: 'test'
+  ...
+# Subtest: paper order is stable per pupil and only shuffled when the exam says so
+ok 51 - paper order is stable per pupil and only shuffled when the exam says so
+  ---
+  duration_ms: 1.121759
+  type: 'test'
+  ...
+# Subtest: answered checks, cleaning and progress counts
+ok 52 - answered checks, cleaning and progress counts
+  ---
+  duration_ms: 0.422838
+  type: 'test'
+  ...
+# Subtest: recovery: unsaved device changes win over an older server copy, never over a newer one
+ok 53 - recovery: unsaved device changes win over an older server copy, never over a newer one
+  ---
+  duration_ms: 0.161304
+  type: 'test'
+  ...
+# Subtest: reference code is short, stable and differs between attempts
+ok 54 - reference code is short, stable and differs between attempts
+  ---
+  duration_ms: 0.254714
+  type: 'test'
+  ...
+# Subtest: percentages round to one decimal place
+ok 55 - percentages round to one decimal place
+  ---
+  duration_ms: 0.683778
+  type: 'test'
+  ...
+# Subtest: grades come from the band containing the percentage, edges included
+ok 56 - grades come from the band containing the percentage, edges included
+  ---
+  duration_ms: 1.79085
+  type: 'test'
+  ...
+# Subtest: the default schemes are valid; broken schemes are explained
+ok 57 - the default schemes are valid; broken schemes are explained
+  ---
+  duration_ms: 0.556127
+  type: 'test'
+  ...
+# Subtest: summary statistics and distribution
+ok 58 - summary statistics and distribution
+  ---
+  duration_ms: 0.325443
+  type: 'test'
+  ...
+# Subtest: rescore recomputes total, percentage and grade
+ok 59 - rescore recomputes total, percentage and grade
+  ---
+  duration_ms: 0.216465
+  type: 'test'
+  ...
+# Subtest: schedule inputs are read and written in Ghana time (UTC+0)
+ok 60 - schedule inputs are read and written in Ghana time (UTC+0)
+  ---
+  duration_ms: 0.392924
+  type: 'test'
+  ...
+# Subtest: every page gets the security headers
+ok 61 - every page gets the security headers
+  ---
+  duration_ms: 0.653395
+  type: 'test'
+  ...
+# Subtest: CSP forbids inline/eval code, plugins and framing
+ok 62 - CSP forbids inline/eval code, plugins and framing
+  ---
+  duration_ms: 0.72568
+  type: 'test'
+  ...
+# Subtest: CSP allows only self plus the Firebase SDK CDN for scripts
+ok 63 - CSP allows only self plus the Firebase SDK CDN for scripts
+  ---
+  duration_ms: 0.181915
+  type: 'test'
+  ...
+# Subtest: CSP allows the Firebase Auth and Firestore endpoints
+ok 64 - CSP allows the Firebase Auth and Firestore endpoints
+  ---
+  duration_ms: 0.110516
+  type: 'test'
+  ...
+# Subtest: long caching only for fonts and images; CSS, JS and HTML are always revalidated
+ok 65 - long caching only for fonts and images; CSS, JS and HTML are always revalidated
+  ---
+  duration_ms: 0.216133
+  type: 'test'
+  ...
+# Subtest: HTTPS is enforced and no frames are allowed in or out
+ok 66 - HTTPS is enforced and no frames are allowed in or out
+  ---
+  duration_ms: 0.094672
+  type: 'test'
+  ...
+# Subtest: image helpers: size of a data URL, scaling, and file-type sniffing
+ok 67 - image helpers: size of a data URL, scaling, and file-type sniffing
+  ---
+  duration_ms: 1.319638
+  type: 'test'
+  ...
+# Subtest: composite indexes are well-formed and refer to real collections
+ok 68 - composite indexes are well-formed and refer to real collections
+  ---
+  duration_ms: 0.99772
+  type: 'test'
+  ...
+# Subtest: bulky fields have their automatic indexes disabled
+ok 69 - bulky fields have their automatic indexes disabled
+  ---
+  duration_ms: 0.166812
+  type: 'test'
+  ...
+# Subtest: text is compared after trimming, collapsing spaces, Unicode normalising and (usually) ignoring case
+ok 70 - text is compared after trimming, collapsing spaces, Unicode normalising and (usually) ignoring case
+  ---
+  duration_ms: 2.026886
+  type: 'test'
+  ...
+# Subtest: multiple choice and true/false: exact match only
+ok 71 - multiple choice and true/false: exact match only
+  ---
+  duration_ms: 3.108003
+  type: 'test'
+  ...
+# Subtest: multiple response: all-or-nothing by default, partial credit (right − wrong, floor 0) when enabled
+ok 72 - multiple response: all-or-nothing by default, partial credit (right − wrong, floor 0) when enabled
+  ---
+  duration_ms: 0.299554
+  type: 'test'
+  ...
+# Subtest: fill in the blank: per blank, normalised, alternatives accepted, optional case-sensitivity
+ok 73 - fill in the blank: per blank, normalised, alternatives accepted, optional case-sensitivity
+  ---
+  duration_ms: 0.340957
+  type: 'test'
+  ...
+# Subtest: matching: credit per correct pair
+ok 74 - matching: credit per correct pair
+  ---
+  duration_ms: 0.172855
+  type: 'test'
+  ...
+# Subtest: short answer is only a suggestion; theory waits for the teacher; blank answers score 0 with nothing to confirm
+ok 75 - short answer is only a suggestion; theory waits for the teacher; blank answers score 0 with nothing to confirm
+  ---
+  duration_ms: 0.3077
+  type: 'test'
+  ...
+# Subtest: partial marks never add up to more than the question is worth
+ok 76 - partial marks never add up to more than the question is worth
+  ---
+  duration_ms: 0.171119
+  type: 'test'
+  ...
+# Subtest: a whole result: objective marks are automatic, the rest waits; totals, percentage and grade follow the scheme
+ok 77 - a whole result: objective marks are automatic, the rest waits; totals, percentage and grade follow the scheme
+  ---
+  duration_ms: 1.284383
+  type: 'test'
+  ...
+# Subtest: re-running automatic marking keeps the teacher’s marks, overrides and comments
+ok 78 - re-running automatic marking keeps the teacher’s marks, overrides and comments
+  ---
+  duration_ms: 0.696266
+  type: 'test'
+  ...
+# Subtest: no handed-in attempt means absent with 0; timed-out attempts are marked like hand-ins
+ok 79 - no handed-in attempt means absent with 0; timed-out attempts are marked like hand-ins
+  ---
+  duration_ms: 0.525754
+  type: 'test'
+  ...
+# Subtest: submitting for approval needs an ended window, no one writing, a result for every pupil, and nothing left to mark
+ok 80 - submitting for approval needs an ended window, no one writing, a result for every pupil, and nothing left to mark
+  ---
+  duration_ms: 1.600562
+  type: 'test'
+  ...
+# Subtest: question statistics: average, facility and full/some/none counts, absent pupils left out
+ok 81 - question statistics: average, facility and full/some/none counts, absent pupils left out
+  ---
+  duration_ms: 0.561069
+  type: 'test'
+  ...
+# Subtest: every question type passes validation when complete
+ok 82 - every question type passes validation when complete
+  ---
+  duration_ms: 1.005404
+  type: 'test'
+  ...
+# Subtest: validation explains what is missing for each type
+ok 83 - validation explains what is missing for each type
+  ---
+  duration_ms: 0.457265
+  type: 'test'
+  ...
+# Subtest: normalising keeps only the fields of the chosen type
+ok 84 - normalising keeps only the fields of the chosen type
+  ---
+  duration_ms: 2.079868
+  type: 'test'
+  ...
+# Subtest: compiled paper contains no answers; the key has them all
+ok 85 - compiled paper contains no answers; the key has them all
+  ---
+  duration_ms: 0.716922
+  type: 'test'
+  ...
+# Subtest: matching: the right-hand column is never in answer order
+ok 86 - matching: the right-hand column is never in answer order
+  ---
+  duration_ms: 0.848727
+  type: 'test'
+  ...
+# Subtest: helpers: blanks, deterministic shuffle, duplicate questions refused
+ok 87 - helpers: blanks, deterministic shuffle, duplicate questions refused
+  ---
+  duration_ms: 0.521951
+  type: 'test'
+  ...
+# Subtest: isAssigned: whole class or a chosen group
+ok 88 - isAssigned: whole class or a chosen group
+  ---
+  duration_ms: 0.701274
+  type: 'test'
+  ...
+# Subtest: classifyExams sorts exams into available, upcoming and history
+ok 89 - classifyExams sorts exams into available, upcoming and history
+  ---
+  duration_ms: 1.041054
+  type: 'test'
+  ...
+# Subtest: subject performance and overall summary from published results
+ok 90 - subject performance and overall summary from published results
+  ---
+  duration_ms: 0.461738
+  type: 'test'
+  ...
+# Subtest: the plan’s example (40 pupils, 30 questions) stays well inside the daily Spark allowance
+ok 91 - the plan’s example (40 pupils, 30 questions) stays well inside the daily Spark allowance
+  ---
+  duration_ms: 0.838368
+  type: 'test'
+  ...
+# Subtest: a longer autosave interval and fewer monitors use less; very large sittings are flagged
+ok 92 - a longer autosave interval and fewer monitors use less; very large sittings are flagged
+  ---
+  duration_ms: 0.356174
+  type: 'test'
+  ...
+# Subtest: console link only for a real project
+ok 93 - console link only for a real project
+  ---
+  duration_ms: 0.157747
+  type: 'test'
+  ...
+# Subtest: required rejects empty, whitespace and empty lists
+ok 94 - required rejects empty, whitespace and empty lists
+  ---
+  duration_ms: 0.976456
+  type: 'test'
+  ...
+# Subtest: email accepts normal addresses and the internal student username domain
+ok 95 - email accepts normal addresses and the internal student username domain
+  ---
+  duration_ms: 0.464986
+  type: 'test'
+  ...
+# Subtest: password policy: 8+ characters with a letter and a number
+ok 96 - password policy: 8+ characters with a letter and a number
+  ---
+  duration_ms: 1.319245
+  type: 'test'
+  ...
+# Subtest: length, match, range and phone validators
+ok 97 - length, match, range and phone validators
+  ---
+  duration_ms: 0.620646
+  type: 'test'
+  ...
+# Subtest: check returns the first error; validateAll maps fields
+ok 98 - check returns the first error; validateAll maps fields
+  ---
+  duration_ms: 1.076083
+  type: 'test'
+  ...
+# Subtest: dates and times are shown in Ghana time (GMT)
+ok 99 - dates and times are shown in Ghana time (GMT)
+  ---
+  duration_ms: 31.157568
+  type: 'test'
+  ...
+# Subtest: countdowns, percentages, plurals and initials
+ok 100 - countdowns, percentages, plurals and initials
+  ---
+  duration_ms: 4.98744
+  type: 'test'
+  ...
+1..100
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 361.383343

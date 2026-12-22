@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Secrets and local Firebase project bindings — never commit
+.env
+.env.*
+!.env.example
+.firebaserc
+*-firebase-adminsdk-*.json
+service-account*.json
+serviceAccount*.json
+*.pem
+*.key
+
+# Firebase / emulator output
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+emulator-data/
+*.log
+
+# Netlify local folder
+.netlify/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

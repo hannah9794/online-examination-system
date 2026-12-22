@@ -1,0 +1,7 @@
+# Netlify (Free) configuration. Static site: no build command.
+[build]
+  publish = "public"
+  command = ""
+
+# Security headers and redirects live in public/_headers and public/_redirects
+# so that the local dev server can apply exactly the same rules.

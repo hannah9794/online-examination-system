@@ -1,0 +1,132 @@
+/* BSEMS design tokens. Every colour pair used for text is checked for WCAG AA in tests/unit/contrast.test.js. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/inter-latin-wght.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/inter-latin-ext-wght.woff2') format('woff2');
+  /* Includes Ɛ ɛ Ɔ ɔ and other letters used in Ghanaian languages. */
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Brand */
+  --c-primary: #013328;
+  --c-primary-hover: #02493a;
+  --c-primary-active: #012019;
+  --c-primary-subtle: #e7f0ed;
+  --c-primary-muted: #c9dcd5;
+  --c-on-primary: #ffffff;
+
+  /* Neutrals */
+  --c-bg: #f4f6f5;
+  --c-surface: #ffffff;
+  --c-surface-alt: #f8faf9;
+  --c-border: #d5dcd9;
+  --c-border-strong: #7d8b86;
+  --c-text: #15201c;
+  --c-text-muted: #4b5955;
+  --c-text-subtle: #5f6c68;
+  --c-disabled-bg: #eef1f0;
+  --c-disabled-text: #59665f;
+
+  /* Status (text colour / background / border) */
+  --c-success: #17653a;
+  --c-success-bg: #e8f4ec;
+  --c-success-border: #a9d3b8;
+  --c-warning: #7c5200;
+  --c-warning-bg: #fdf4de;
+  --c-warning-border: #e9cc85;
+  --c-error: #b0241d;
+  --c-error-bg: #fcebea;
+  --c-error-border: #eeb1ad;
+  --c-info: #1d5487;
+  --c-info-bg: #e9f1f9;
+  --c-info-border: #a9c6e3;
+
+  /* Sidebar (on primary) */
+  --c-nav-text: #d7e6e1;
+  --c-nav-text-active: #ffffff;
+  --c-nav-hover: rgba(255, 255, 255, 0.08);
+  --c-nav-active: rgba(255, 255, 255, 0.14);
+  --c-nav-divider: rgba(255, 255, 255, 0.14);
+
+  /* Typography */
+  --font-sans: 'Inter', Arial, sans-serif;
+  --fs-xs: 0.75rem;     /* 12 */
+  --fs-sm: 0.8125rem;   /* 13 */
+  --fs-base: 0.875rem;  /* 14 — staff portals */
+  --fs-md: 1rem;        /* 16 */
+  --fs-lg: 1.25rem;     /* 20 */
+  --fs-xl: 1.5rem;      /* 24 */
+  --fs-2xl: 1.875rem;   /* 30 */
+  --lh-tight: 1.25;
+  --lh-base: 1.5;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Spacing (8 px grid, with 4 px half-steps) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  /* Shape and depth — deliberately restrained */
+  --radius: 4px;
+  --radius-lg: 6px;
+  --shadow-overlay: 0 8px 24px rgba(1, 32, 25, 0.18);
+  --focus-ring: 0 0 0 2px var(--c-surface), 0 0 0 4px var(--c-primary);
+
+  /* Controls */
+  --control-h: 2.25rem;     /* 36 */
+  --control-h-sm: 1.875rem; /* 30 */
+  --control-h-lg: 2.75rem;  /* 44 */
+
+  /* Layout */
+  --sidebar-w: 15rem;       /* 240 */
+  --sidebar-rail-w: 4rem;   /* 64 */
+  --topbar-h: 3.5rem;       /* 56 */
+  --content-max: 90rem;
+
+  --duration: 150ms;
+  --z-sticky: 10;
+  --z-sidebar: 30;
+  --z-backdrop: 40;
+  --z-toast: 60;
+}
+
+/* Student portal: larger text and touch targets for younger learners. */
+[data-portal='student'] {
+  --fs-base: 1.0625rem;     /* 17 */
+  --fs-sm: 0.9375rem;       /* 15 */
+  --fs-md: 1.125rem;        /* 18 */
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --control-h: 2.75rem;     /* 44 */
+  --control-h-sm: 2.5rem;
+}
+/* Basic 1–6 (set from the pupil's class level): 18 px text and 44 px targets everywhere. */
+[data-portal='student'][data-young='true'] {
+  --fs-base: 1.125rem;      /* 18 */
+  --fs-sm: 1rem;            /* 16 */
+  --fs-xs: 0.875rem;        /* 14 */
+  --fs-md: 1.25rem;
+  --control-h-sm: 2.75rem;  /* 44 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0ms; }
+}
