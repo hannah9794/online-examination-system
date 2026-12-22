@@ -4,12 +4,12 @@
 // every visitor's browser downloads them. Data is protected by Firestore Security Rules.
 // Never put service-account keys, CLI tokens or passwords in this repository.
 //
-// Until the real values are filled in, the site works only locally against the emulators.
+// On localhost the site always uses the local emulators instead (see core/firebase.js).
 export const firebaseConfig = {
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME.firebaseapp.com',
-  projectId: 'REPLACE_ME',
-  appId: 'REPLACE_ME',
+  apiKey: 'AIzaSyCq5avS276AWgaIGXvGhWJhgfPEIO9esN8',
+  authDomain: 'bsems-demo.firebaseapp.com',
+  projectId: 'bsems-demo',
+  appId: '1:821941533996:web:f354207b0128235a004089',
 };
 
 // Project ID used with the local Firebase Emulator Suite. The "demo-" prefix guarantees

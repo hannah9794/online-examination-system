@@ -10,8 +10,13 @@ test('a complete, well-formed config passes', () => {
   assert.deepEqual(configProblems(good), []);
 });
 
-test('the placeholder config in the repository is reported as not filled in', () => {
-  assert.equal(configProblems(firebaseConfig).length, 4);
+test('the config committed in the repository is complete and well formed', () => {
+  assert.deepEqual(configProblems(firebaseConfig), []);
+});
+
+test('placeholders are reported as not filled in', () => {
+  const placeholder = { apiKey: 'REPLACE_ME', authDomain: 'REPLACE_ME.firebaseapp.com', projectId: 'REPLACE_ME', appId: 'REPLACE_ME' };
+  assert.equal(configProblems(placeholder).length, 4);
 });
 
 test('wrong shapes are explained', () => {

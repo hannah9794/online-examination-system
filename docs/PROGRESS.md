@@ -893,11 +893,24 @@ Saved output is in `docs/qa/phase12/`.
 | End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **112 / 112 passed**. Two are new, for `verify:deploy`. Every browser test now runs with Netlify's caching. |
 | Secret scan | `npm run check:secrets` | **Passed** (175 files) |
 
+### Firebase project connected
+
+- **Done by the owner:**
+  - created the Firebase project `bsems-demo` on the Spark (no-cost) plan;
+  - turned on Email/Password sign-in;
+  - created the Firestore database in production mode;
+  - registered the web app.
+- **Done by Claude:**
+  - put the four public web-config values in `public/js/config/firebase-config.js`;
+  - checked them with `npm run check:config` (passed);
+  - re-ran the unit tests (**101 / 101 passed**, with one test now checking the committed config) and the end-to-end tests (**112 / 112 passed**; on localhost the site still uses only the emulators);
+  - re-ran the secret scan (**passed**).
+
 ### Waiting for the owner
 
 These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYMENT.md`:
-1. Create the Firebase project on Spark: Email/Password sign-in, and a Firestore database in production mode.
-2. Send Claude the four public web-config values.
+1. ~~Create the Firebase project on Spark~~ (done)
+2. ~~Send Claude the four public web-config values~~ (done)
 3. Merge pull request #1 into `main`, after Claude commits the config.
 4. Deploy the rules and indexes from Google Cloud Shell.
 5. Create the Netlify site from `main`.
