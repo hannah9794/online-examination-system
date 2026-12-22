@@ -1,0 +1,707 @@
+
+> bsems@0.1.0 test:e2e
+> firebase emulators:exec --only auth,firestore --project demo-bsems "node --test --test-concurrency=1 'tests/e2e/**/*.test.js'"
+
+⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection.
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-bsems", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 4400 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4400
+⚠  hub: Port 4400 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 4500 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:4500
+⚠  logging: Port 4500 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test --test-concurrency=1 'tests/e2e/**/*.test.js'
+TAP version 13
+# Subtest: teacher marks automatically and by hand, closes a late attempt, and submits; the marks then lock
+ok 1 - teacher marks automatically and by hand, closes a late attempt, and submits; the marks then lock
+  ---
+  duration_ms: 16635.648781
+  type: 'test'
+  ...
+# Subtest: administrator returns the results, the teacher corrects and resubmits, then approval and publication reach the pupil
+ok 2 - administrator returns the results, the teacher corrects and resubmits, then approval and publication reach the pupil
+  ---
+  duration_ms: 6462.596271
+  type: 'test'
+  ...
+# Subtest: class results, CSV export and performance analysis
+ok 3 - class results, CSV export and performance analysis
+  ---
+  duration_ms: 2122.035564
+  type: 'test'
+  ...
+# Subtest: other teachers cannot see or mark the examination; phone layout of the marking page
+ok 4 - other teachers cannot see or mark the examination; phone layout of the marking page
+  ---
+  duration_ms: 1926.484248
+  type: 'test'
+  ...
+# Subtest: journey: question bank → examination → approval → sitting → marking → approval → published result
+ok 5 - journey: question bank → examination → approval → sitting → marking → approval → published result
+  ---
+  duration_ms: 20828.638664
+  type: 'test'
+  ...
+# Subtest: crawl: every admin page loads without errors, fits a phone and passes axe
+ok 6 - crawl: every admin page loads without errors, fits a phone and passes axe
+  ---
+  duration_ms: 11597.919755
+  type: 'test'
+  ...
+# Subtest: crawl: every teacher page loads without errors, fits a phone and passes axe
+ok 7 - crawl: every teacher page loads without errors, fits a phone and passes axe
+  ---
+  duration_ms: 6870.127552
+  type: 'test'
+  ...
+# Subtest: crawl: every student page loads without errors, fits a phone and passes axe
+ok 8 - crawl: every student page loads without errors, fits a phone and passes axe
+  ---
+  duration_ms: 6126.013795
+  type: 'test'
+  ...
+# Subtest: free-tier usage page: allowances, examination estimate and document counts
+ok 9 - free-tier usage page: allowances, examination estimate and document counts
+  ---
+  duration_ms: 930.555135
+  type: 'test'
+  ...
+# Subtest: verify:deploy passes every check on a correctly served site
+ok 10 - verify:deploy passes every check on a correctly served site
+  ---
+  duration_ms: 11559.159011
+  type: 'test'
+  ...
+# Subtest: verify:deploy reports a missing security header and stale-cached CSS
+ok 11 - verify:deploy reports a missing security header and stale-cached CSS
+  ---
+  duration_ms: 11202.866253
+  type: 'test'
+  ...
+# Subtest: home page is served with the security headers
+ok 12 - home page is served with the security headers
+  ---
+  duration_ms: 404.272483
+  type: 'test'
+  ...
+# Subtest: sign-in page loads without errors and reads the public school details from the emulator
+ok 13 - sign-in page loads without errors and reads the public school details from the emulator
+  ---
+  duration_ms: 251.522467
+  type: 'test'
+  ...
+# Subtest: the Auth emulator accepts sign-ups from the app configuration
+ok 14 - the Auth emulator accepts sign-ups from the app configuration
+  ---
+  duration_ms: 330.690111
+  type: 'test'
+  ...
+# Subtest: unknown paths return the 404 page
+ok 15 - unknown paths return the 404 page
+  ---
+  duration_ms: 109.491337
+  type: 'test'
+  ...
+# Subtest: Netlify control files are not served
+ok 16 - Netlify control files are not served
+  ---
+  duration_ms: 83.38233
+  type: 'test'
+  ...
+# Subtest: a seeded student signs in, starts the open test, reads the paper but not the key
+ok 17 - a seeded student signs in, starts the open test, reads the paper but not the key
+  ---
+  duration_ms: 625.656023
+  type: 'test'
+  ...
+# Subtest: a seeded teacher sees only their own classes’ students
+ok 18 - a seeded teacher sees only their own classes’ students
+  ---
+  duration_ms: 302.976874
+  type: 'test'
+  ...
+# Subtest: the seeded pending account can read only its own profile
+ok 19 - the seeded pending account can read only its own profile
+  ---
+  duration_ms: 267.181314
+  type: 'test'
+  ...
+# Subtest: the seeded admin can read the whole user list and pending approvals
+ok 20 - the seeded admin can read the whole user list and pending approvals
+  ---
+  duration_ms: 269.723176
+  type: 'test'
+  ...
+# Subtest: mobile (360px): no horizontal overflow, correct navigation mode, clean console
+ok 21 - mobile (360px): no horizontal overflow, correct navigation mode, clean console
+  ---
+  duration_ms: 489.305933
+  type: 'test'
+  ...
+# Subtest: tablet (768px): no horizontal overflow, correct navigation mode, clean console
+ok 22 - tablet (768px): no horizontal overflow, correct navigation mode, clean console
+  ---
+  duration_ms: 254.771871
+  type: 'test'
+  ...
+# Subtest: desktop (1280px): no horizontal overflow, correct navigation mode, clean console
+ok 23 - desktop (1280px): no horizontal overflow, correct navigation mode, clean console
+  ---
+  duration_ms: 267.384631
+  type: 'test'
+  ...
+# Subtest: keyboard: skip link, expandable groups and collapsing the sidebar
+ok 24 - keyboard: skip link, expandable groups and collapsing the sidebar
+  ---
+  duration_ms: 431.560542
+  type: 'test'
+  ...
+# Subtest: keyboard: mobile drawer opens with focus inside, Escape closes and restores focus
+ok 25 - keyboard: mobile drawer opens with focus inside, Escape closes and restores focus
+  ---
+  duration_ms: 304.037426
+  type: 'test'
+  ...
+# Subtest: table: keyboard sorting, search with empty state, filters and pagination
+ok 26 - table: keyboard sorting, search with empty state, filters and pagination
+  ---
+  duration_ms: 1219.798174
+  type: 'test'
+  ...
+# Subtest: forms: errors are summarised, linked and focus moves to the first invalid field
+ok 27 - forms: errors are summarised, linked and focus moves to the first invalid field
+  ---
+  duration_ms: 1300.933511
+  type: 'test'
+  ...
+# Subtest: dialogs: destructive confirm focuses Cancel, Escape closes and focus returns
+ok 28 - dialogs: destructive confirm focuses Cancel, Escape closes and focus returns
+  ---
+  duration_ms: 498.367818
+  type: 'test'
+  ...
+# Subtest: toasts: errors use role=alert and persist; others use role=status
+ok 29 - toasts: errors use role=alert and persist; others use role=status
+  ---
+  duration_ms: 370.815505
+  type: 'test'
+  ...
+# Subtest: user menu opens from the keyboard and Escape returns focus
+ok 30 - user menu opens from the keyboard and Escape returns focus
+  ---
+  duration_ms: 276.423844
+  type: 'test'
+  ...
+# Subtest: student sizing gives larger text and 44px touch targets
+ok 31 - student sizing gives larger text and 44px touch targets
+  ---
+  duration_ms: 336.137826
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical accessibility violations — style guide, desktop
+ok 32 - axe: no serious or critical accessibility violations — style guide, desktop
+  ---
+  duration_ms: 657.689898
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical accessibility violations — style guide, mobile
+ok 33 - axe: no serious or critical accessibility violations — style guide, mobile
+  ---
+  duration_ms: 740.077199
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical accessibility violations — style guide, mobile with drawer open
+ok 34 - axe: no serious or critical accessibility violations — style guide, mobile with drawer open
+  ---
+  duration_ms: 767.981151
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical accessibility violations — style guide, dialog open
+ok 35 - axe: no serious or critical accessibility violations — style guide, dialog open
+  ---
+  duration_ms: 762.424739
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical accessibility violations — style guide, form errors shown
+ok 36 - axe: no serious or critical accessibility violations — style guide, form errors shown
+  ---
+  duration_ms: 867.632025
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical accessibility violations — style guide, student sizing
+ok 37 - axe: no serious or critical accessibility violations — style guide, student sizing
+  ---
+  duration_ms: 925.392588
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations on /
+ok 38 - axe: no serious or critical violations on /
+  ---
+  duration_ms: 387.152506
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations on /404.html
+ok 39 - axe: no serious or critical violations on /404.html
+  ---
+  duration_ms: 255.427478
+  type: 'test'
+  ...
+# Subtest: sign-in page shows the school name; a wrong password gets a generic message
+ok 40 - sign-in page shows the school name; a wrong password gets a generic message
+  ---
+  duration_ms: 709.574088
+  type: 'test'
+  ...
+# Subtest: each role is redirected to its own portal; a pupil signs in with a username
+ok 41 - each role is redirected to its own portal; a pupil signs in with a username
+  ---
+  duration_ms: 1607.458437
+  type: 'test'
+  ...
+# Subtest: portal guards: signed-out users go to sign-in and come back; wrong roles go to their own portal; ?next cannot leave the site
+ok 42 - portal guards: signed-out users go to sign-in and come back; wrong roles go to their own portal; ?next cannot leave the site
+  ---
+  duration_ms: 3549.061053
+  type: 'test'
+  ...
+# Subtest: sign-out clears the session, and Back does not reopen the portal
+ok 43 - sign-out clears the session, and Back does not reopen the portal
+  ---
+  duration_ms: 1032.662091
+  type: 'test'
+  ...
+i  To verify the email address efua.teacher@demo.bsems.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=3TsBzxIhzPbcoK4a5T73t690q5wVFaoY9OFJsTbG3pozPiLQv8aNs7&apiKey=fake-api-key
+# Subtest: register → verification email → pending → admin approves in the UI → the user lands in the teacher portal
+ok 44 - register → verification email → pending → admin approves in the UI → the user lands in the teacher portal
+  ---
+  duration_ms: 2759.793625
+  type: 'test'
+  ...
+# Subtest: a pupil’s request is approved by linking it to a student record
+ok 45 - a pupil’s request is approved by linking it to a student record
+  ---
+  duration_ms: 1521.318943
+  type: 'test'
+  ...
+# Subtest: declining a request shows the reason on the person’s status page
+ok 46 - declining a request shows the reason on the person’s status page
+  ---
+  duration_ms: 1262.701685
+  type: 'test'
+  ...
+# Subtest: users cannot give themselves a role or activate themselves (rules reject it)
+ok 47 - users cannot give themselves a role or activate themselves (rules reject it)
+  ---
+  duration_ms: 523.301483
+  type: 'test'
+  ...
+# Subtest: an administrator cannot change their own role or status
+ok 48 - an administrator cannot change their own role or status
+  ---
+  duration_ms: 745.575276
+  type: 'test'
+  ...
+# Subtest: suspension locks a signed-in user out immediately, and reactivation lets them back in
+ok 49 - suspension locks a signed-in user out immediately, and reactivation lets them back in
+  ---
+  duration_ms: 2691.296699
+  type: 'test'
+  ...
+i  To reset the password for a.owusu@demo.bsems.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=resetPassword&lang=en&oobCode=3QSU8U-eSTOv6NIy6RSlhZfVLlm7-4FhPiaelzFfaAZ6rYzMJkgC2N&apiKey=fake-api-key&newPassword=NEW_PASSWORD_HERE
+# Subtest: forgot password → emailed link → new password works and the old one no longer does
+ok 50 - forgot password → emailed link → new password works and the old one no longer does
+  ---
+  duration_ms: 1531.781165
+  type: 'test'
+  ...
+# Subtest: forgot password: unknown emails get the same reply; pupil usernames are sent to their teacher
+ok 51 - forgot password: unknown emails get the same reply; pupil usernames are sent to their teacher
+  ---
+  duration_ms: 463.70722
+  type: 'test'
+  ...
+# Subtest: an account with a temporary password must change it before using the portal
+ok 52 - an account with a temporary password must change it before using the portal
+  ---
+  duration_ms: 1799.070627
+  type: 'test'
+  ...
+# Subtest: Settings › Password changes the password from inside a portal
+ok 53 - Settings › Password changes the password from inside a portal
+  ---
+  duration_ms: 801.61249
+  type: 'test'
+  ...
+# Subtest: first-run setup: an admin without settings completes the wizard (audited, bootstrapLocked)
+ok 54 - first-run setup: an admin without settings completes the wizard (audited, bootstrapLocked)
+  ---
+  duration_ms: 2342.465942
+  type: 'test'
+  ...
+# Subtest: when account requests are closed, registration is refused and no login is left behind
+ok 55 - when account requests are closed, registration is refused and no login is left behind
+  ---
+  duration_ms: 836.407472
+  type: 'test'
+  ...
+# Subtest: invalid or unknown email links show a clear error
+ok 56 - invalid or unknown email links show a clear error
+  ---
+  duration_ms: 354.833177
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — sign-in
+ok 57 - axe: no serious or critical violations — sign-in
+  ---
+  duration_ms: 707.567175
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — register
+ok 58 - axe: no serious or critical violations — register
+  ---
+  duration_ms: 703.493231
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — forgot password
+ok 59 - axe: no serious or critical violations — forgot password
+  ---
+  duration_ms: 648.461136
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — account status (pending)
+ok 60 - axe: no serious or critical violations — account status (pending)
+  ---
+  duration_ms: 1036.170377
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — admin approvals
+ok 61 - axe: no serious or critical violations — admin approvals
+  ---
+  duration_ms: 1076.40888
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — student password settings (mobile)
+ok 62 - axe: no serious or critical violations — student password settings (mobile)
+  ---
+  duration_ms: 1040.862791
+  type: 'test'
+  ...
+# Subtest: classes: add, edit, refuse deleting a class with pupils, delete an empty class
+ok 63 - classes: add, edit, refuse deleting a class with pupils, delete an empty class
+  ---
+  duration_ms: 2113.618919
+  type: 'test'
+  ...
+# Subtest: subjects: add with levels (at least one required) and edit
+ok 64 - subjects: add with levels (at least one required) and edit
+  ---
+  duration_ms: 1071.763225
+  type: 'test'
+  ...
+# Subtest: academic years and terms: add, make current (audited), back again
+ok 65 - academic years and terms: add, make current (audited), back again
+  ---
+  duration_ms: 1547.67215
+  type: 'test'
+  ...
+# Subtest: students: search, filter, paging and CSV export
+ok 66 - students: search, filter, paging and CSV export
+  ---
+  duration_ms: 1698.336818
+  type: 'test'
+  ...
+# Subtest: students: add a pupil, create a login, the pupil signs in and must change the password
+ok 67 - students: add a pupil, create a login, the pupil signs in and must change the password
+  ---
+  duration_ms: 1815.795832
+  type: 'test'
+  ...
+# Subtest: students: replacing a login disables the old one; leaving the school suspends the login
+ok 68 - students: replacing a login disables the old one; leaving the school suspends the login
+  ---
+  duration_ms: 2518.569939
+  type: 'test'
+  ...
+# Subtest: teachers: add a teacher with a temporary password, edit, suspend and reactivate
+ok 69 - teachers: add a teacher with a temporary password, edit, suspend and reactivate
+  ---
+  duration_ms: 1997.568603
+  type: 'test'
+  ...
+# Subtest: teacher assignments: adding and removing keeps the teacher’s access lists in step (audited)
+ok 70 - teacher assignments: adding and removing keeps the teacher’s access lists in step (audited)
+  ---
+  duration_ms: 2331.898142
+  type: 'test'
+  ...
+# Subtest: enrolments: moving a pupil updates the record and the login; promotion into the next year
+ok 71 - enrolments: moving a pupil updates the record and the login; promotion into the next year
+  ---
+  duration_ms: 1680.17508
+  type: 'test'
+  ...
+# Subtest: a teacher cannot use the administrator services (rules deny)
+ok 72 - a teacher cannot use the administrator services (rules deny)
+  ---
+  duration_ms: 971.181711
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — Students
+ok 73 - axe: no serious or critical violations — Students
+  ---
+  duration_ms: 1133.046501
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — Teachers
+ok 74 - axe: no serious or critical violations — Teachers
+  ---
+  duration_ms: 864.79561
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — Classes
+ok 75 - axe: no serious or critical violations — Classes
+  ---
+  duration_ms: 879.685639
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — Enrolments
+ok 76 - axe: no serious or critical violations — Enrolments
+  ---
+  duration_ms: 981.159654
+  type: 'test'
+  ...
+# Subtest: axe: no serious or critical violations — Teacher assignments
+ok 77 - axe: no serious or critical violations — Teacher assignments
+  ---
+  duration_ms: 1032.284128
+  type: 'test'
+  ...
+# Subtest: exam approvals: approve and schedule a submitted exam; the window is validated and audited
+ok 78 - exam approvals: approve and schedule a submitted exam; the window is validated and audited
+  ---
+  duration_ms: 2323.384198
+  type: 'test'
+  ...
+# Subtest: exam approvals: returning to the teacher needs a note
+ok 79 - exam approvals: returning to the teacher needs a note
+  ---
+  duration_ms: 1356.328891
+  type: 'test'
+  ...
+# Subtest: manage: search and status filter; scheduled exams cannot be deleted by the rules
+ok 80 - manage: search and status filter; scheduled exams cannot be deleted by the rules
+  ---
+  duration_ms: 1680.256581
+  type: 'test'
+  ...
+# Subtest: live monitoring: expired attempt is closed, then the exam is closed and archived
+ok 81 - live monitoring: expired attempt is closed, then the exam is closed and archived
+  ---
+  duration_ms: 2087.92936
+  type: 'test'
+  ...
+# Subtest: results: approve, correct a mark (audited), publish with answers, students see only published results
+ok 82 - results: approve, correct a mark (audited), publish with answers, students see only published results
+  ---
+  duration_ms: 3188.017494
+  type: 'test'
+  ...
+# Subtest: grading schemes: bands are validated, schemes in use cannot be deleted
+ok 83 - grading schemes: bands are validated, schemes in use cannot be deleted
+  ---
+  duration_ms: 1552.557207
+  type: 'test'
+  ...
+# Subtest: accessibility: exam detail, monitor, results and grading pages have no serious axe violations
+ok 84 - accessibility: exam detail, monitor, results and grading pages have no serious axe violations
+  ---
+  duration_ms: 2324.324782
+  type: 'test'
+  ...
+# Subtest: dashboard: real counts, pending work, open exams, class average chart and recent activity
+ok 85 - dashboard: real counts, pending work, open exams, class average chart and recent activity
+  ---
+  duration_ms: 1387.599111
+  type: 'test'
+  ...
+# Subtest: reports: student, class and exam reports with CSV downloads
+ok 86 - reports: student, class and exam reports with CSV downloads
+  ---
+  duration_ms: 1342.386387
+  type: 'test'
+  ...
+# Subtest: settings: school and system changes are saved and audited; registration switch is enforced by the server
+ok 87 - settings: school and system changes are saved and audited; registration switch is enforced by the server
+  ---
+  duration_ms: 2490.147146
+  type: 'test'
+  ...
+# Subtest: profile: the administrator can change their own name
+ok 88 - profile: the administrator can change their own name
+  ---
+  duration_ms: 1001.293413
+  type: 'test'
+  ...
+# Subtest: announcements: post to a class (audience required) and delete
+ok 89 - announcements: post to a class (audience required) and delete
+  ---
+  duration_ms: 2117.508764
+  type: 'test'
+  ...
+# Subtest: audit log: newest first, filter by record type, cursor pagination
+ok 90 - audit log: newest first, filter by record type, cursor pagination
+  ---
+  duration_ms: 1128.034403
+  type: 'test'
+  ...
+# Subtest: data: full export (audited, includes all collections), validated restore of reference data only
+ok 91 - data: full export (audited, includes all collections), validated restore of reference data only
+  ---
+  duration_ms: 1759.681351
+  type: 'test'
+  ...
+# Subtest: accessibility: dashboard, reports, settings and announcements have no serious axe violations
+ok 92 - accessibility: dashboard, reports, settings and announcements have no serious axe violations
+  ---
+  duration_ms: 3043.591117
+  type: 'test'
+  ...
+# Subtest: question editor: every question type is saved in the right shape; validation explains problems
+ok 93 - question editor: every question type is saved in the right shape; validation explains problems
+  ---
+  duration_ms: 3196.895584
+  type: 'test'
+  ...
+# Subtest: question bank: shared by subject, copy, archive and delete; other subjects stay hidden
+ok 94 - question bank: shared by subject, copy, archive and delete; other subjects stay hidden
+  ---
+  duration_ms: 2340.280232
+  type: 'test'
+  ...
+# Subtest: exam builder: save a draft, submit for approval; paper has no answers, key has them; locked afterwards
+ok 95 - exam builder: save a draft, submit for approval; paper has no answers, key has them; locked afterwards
+  ---
+  duration_ms: 9378.76839
+  type: 'test'
+  ...
+# Subtest: preview, copy and delete a draft; another teacher cannot read the exam
+ok 96 - preview, copy and delete a draft; another teacher cannot read the exam
+  ---
+  duration_ms: 2761.217216
+  type: 'test'
+  ...
+# Subtest: academics: only assigned classes, subjects and pupils are visible
+ok 97 - academics: only assigned classes, subjects and pupils are visible
+  ---
+  duration_ms: 1099.519182
+  type: 'test'
+  ...
+# Subtest: dashboard: counts, attention list, class announcement seen only by that class
+ok 98 - dashboard: counts, attention list, class announcement seen only by that class
+  ---
+  duration_ms: 1821.192269
+  type: 'test'
+  ...
+# Subtest: profile: a teacher changes their own name; cannot change their role
+ok 99 - profile: a teacher changes their own name; cannot change their role
+  ---
+  duration_ms: 761.763571
+  type: 'test'
+  ...
+# Subtest: accessibility: teacher pages have no serious axe violations (desktop and phone)
+ok 100 - accessibility: teacher pages have no serious axe violations (desktop and phone)
+  ---
+  duration_ms: 4833.750835
+  type: 'test'
+  ...
+# Subtest: dashboard: open exams, coming up, latest results and announcements for this pupil only; larger text for Basic 6
+ok 101 - dashboard: open exams, coming up, latest results and announcements for this pupil only; larger text for Basic 6
+  ---
+  duration_ms: 2016.834578
+  type: 'test'
+  ...
+# Subtest: exam lists and details: available, upcoming, history with states; other pupils’ exams are refused
+ok 102 - exam lists and details: available, upcoming, history with states; other pupils’ exams are refused
+  ---
+  duration_ms: 1487.829298
+  type: 'test'
+  ...
+# Subtest: results: only my published results; released answers are shown, unreleased are not
+ok 103 - results: only my published results; released answers are shown, unreleased are not
+  ---
+  duration_ms: 1334.03568
+  type: 'test'
+  ...
+# Subtest: subject performance and summary from published results
+ok 104 - subject performance and summary from published results
+  ---
+  duration_ms: 1068.056278
+  type: 'test'
+  ...
+# Subtest: profile is read-only and shows the pupil’s own school details
+ok 105 - profile is read-only and shows the pupil’s own school details
+  ---
+  duration_ms: 930.912711
+  type: 'test'
+  ...
+# Subtest: phone layout and accessibility: no sideways scrolling, 44 px targets, no serious axe violations
+ok 106 - phone layout and accessibility: no sideways scrolling, 44 px targets, no serious axe violations
+  ---
+  duration_ms: 4504.978473
+  type: 'test'
+  ...
+# Subtest: every question type is answered, saved, survives a reload, and is handed in exactly once
+ok 107 - every question type is answered, saved, survives a reload, and is handed in exactly once
+  ---
+  duration_ms: 3648.291406
+  type: 'test'
+  ...
+# Subtest: offline: answers are kept on the device and saved when the connection returns; a closed tab recovers them
+ok 108 - offline: answers are kept on the device and saved when the connection returns; a closed tab recovers them
+  ---
+  duration_ms: 3594.749556
+  type: 'test'
+  ...
+# Subtest: the timer follows server time even when the device clock is 25 minutes slow
+ok 109 - the timer follows server time even when the device clock is 25 minutes slow
+  ---
+  duration_ms: 991.38772
+  type: 'test'
+  ...
+# Subtest: time runs out: answers are handed in automatically at the deadline; late saves are refused
+ok 110 - time runs out: answers are handed in automatically at the deadline; late saves are refused
+  ---
+  duration_ms: 69480.378187
+  type: 'test'
+  ...
+# Subtest: teacher live monitoring: own exam only, statuses, pause, close an expired attempt
+ok 111 - teacher live monitoring: own exam only, statuses, pause, close an expired attempt
+  ---
+  duration_ms: 2369.681883
+  type: 'test'
+  ...
+# Subtest: exam room on a phone: no sideways scrolling, 44 px targets, no serious axe violations
+ok 112 - exam room on a phone: no sideways scrolling, 44 px targets, no serious axe violations
+  ---
+  duration_ms: 2346.504401
+  type: 'test'
+  ...
+1..112
+# tests 112
+# suites 0
+# pass 112
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321397.112996
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

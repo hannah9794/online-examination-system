@@ -14,8 +14,8 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 8. Student portal | Completed in the emulator — approved by the project owner |
 | 9. Examination engine | Completed in the emulator — approved by the project owner |
 | 10. Marking and results | Completed in the emulator — approved by the project owner |
-| 11. Integration and quality assurance | Completed in the emulator — awaiting owner review (see `docs/QA_REPORT.md`) |
-| 12. Netlify deployment | Not started |
+| 11. Integration and quality assurance | Completed in the emulator — approved by the project owner (see `docs/QA_REPORT.md`) |
+| 12. Netlify deployment | In progress — site prepared and deployment tools ready; waiting for the owner's Firebase and Netlify steps (see `docs/DEPLOYMENT.md`) |
 | 13. Live testing | Not started |
 | 14. Academic technical documentation | Not started |
 
@@ -848,3 +848,73 @@ See §6 of the QA report. The main ones are:
 - marking runs in the teacher's browser, protected by the rules, administrator approval and the audit log;
 - LCP is about 3.5 s on simulated slow 4G, because the Firebase SDK loads first;
 - usage figures are an estimate, because the browser cannot read Google's live counters.
+
+---
+
+## Phase 12 — Netlify deployment
+
+### Completed (in the repository)
+
+**Production headers checked against what Netlify will do:**
+- **CSS caching.** CSS was cached for a week under `/assets/*`. Because file names do not change between deploys, users could have got new JavaScript with week-old CSS. Now only fonts and images are cached long; CSS, JavaScript and HTML are revalidated on every visit.
+- **HSTS** (`Strict-Transport-Security`) added.
+- **CSP tightened:** `frame-src` removed. No third-party frames are needed since Phase 11 removed the Google pop-up helper.
+
+**Back/forward cache:**
+- **The problem:** the QA report said HTML is sent `no-store`, but only the local dev server did that. On Netlify, pressing Back after signing out could have restored the old portal page from the browser's back/forward cache without re-checking the sign-in.
+- **The fix:** every page now reloads itself when it is restored that way.
+- **The dev server now copies Netlify's caching and `_redirects`,** so the tests run under the same conditions as the live site. The existing sign-out → Back test covers the reload.
+
+**New commands:**
+- **`npm run check:config`** checks that the public Firebase web config is filled in and well formed before a deployment. It has unit tests and currently (correctly) reports the placeholders.
+- **`npm run verify:deploy -- <url>`** checks a deployed site without any account or password:
+  - HTTPS;
+  - every header exactly as in `_headers`;
+  - caching;
+  - the redirect and 404 pages;
+  - that `_headers` and `_redirects` are not served;
+  - the config on the site;
+  - no console errors or CSP violations on any public page;
+  - that portals send signed-out visitors to sign in;
+  - a real Firebase Auth round trip, using a fictional `.invalid` account.
+
+  Two end-to-end tests check the checker itself: it passes all 38 checks on a correctly served copy, and it catches a missing header and stale-cached CSS on a misconfigured one.
+
+**Documentation:** [`docs/DEPLOYMENT.md`](DEPLOYMENT.md) is the step-by-step owner guide, free plans only. It splits the work between you and Claude.
+
+### Tests run in this phase
+
+Saved output is in `docs/qa/phase12/`.
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit | `npm run test:unit` | **100 / 100 passed** (4 new: config check, caching and HSTS headers) |
+| Security Rules | `npm run test:rules` | **80 / 80 passed** (rules unchanged) |
+| End-to-end (Chromium, Auth + Firestore emulators) | `npm run test:e2e` | **112 / 112 passed**. Two are new, for `verify:deploy`. Every browser test now runs with Netlify's caching. |
+| Secret scan | `npm run check:secrets` | **Passed** (175 files) |
+
+### Waiting for the owner
+
+These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYMENT.md`:
+1. Create the Firebase project on Spark: Email/Password sign-in, and a Firestore database in production mode.
+2. Send Claude the four public web-config values.
+3. Merge pull request #1 into `main`, after Claude commits the config.
+4. Deploy the rules and indexes from Google Cloud Shell.
+5. Create the Netlify site from `main`.
+6. Add the authorised domain and the email action URL.
+7. Create the first administrator.
+
+**Then Claude** runs `verify:deploy` against the live address. Claude will ask you to allow that one host for this sandbox, then save the output in `docs/qa/deploy-verify.txt`.
+
+### Acceptance (not yet met — needs the live site)
+
+| Criterion | How it will be checked | Status |
+|---|---|---|
+| Site loads over HTTPS | `verify:deploy` | Pending the live site |
+| CSP shows no violations in the console | `verify:deploy`: every public page, with a CSP-violation listener | Pending the live site (passes locally) |
+| Login works on the live domain | `verify:deploy` proves Firebase Auth answers; then you sign in with your own account | Pending the live site |
+
+### Known issues / notes
+
+- **`styleguide.html` will be public.** It is the component reference page and holds no data.
+- **The live domain cannot be reached from this sandbox until you allow it.** This is a network-policy approval prompt, and it covers only that one host.

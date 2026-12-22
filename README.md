@@ -143,4 +143,4 @@ There is deliberately no "first user becomes admin" route. To create the first a
 
 For password-reset and verification emails to open BSEMS, set **Authentication → Templates → Customise action URL** to `https://<your-site>.netlify.app/auth-action.html`.
 
-The site will be deployed from the `main` branch through Netlify's GitHub integration (Phase 12): publish directory `public`, no build command. The Netlify domain must then be added to **Firebase → Authentication → Settings → Authorised domains**.
+The site is deployed from the `main` branch through Netlify's GitHub integration: publish directory `public`, no build command. **Step-by-step instructions are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).** They cover the Firebase project, deploying the rules and indexes from Google Cloud Shell, the Netlify site, authorised domains, the email action URL and the first administrator. Before deploying, `npm run check:config` checks the Firebase web config. After deploying, `npm run verify:deploy -- https://<site>.netlify.app` checks the live site: headers, CSP, pages and Firebase Auth, with no account needed.

@@ -145,7 +145,9 @@ Before the fixes in §2, the sign-in page scored 86 / 100 / 93 with a 4.1 s LCP.
 **Audits below 0.9, and why they stay:**
 - **LCP / render-blocking:** the page waits for the SDK (about 250 KiB) before it can tell whether the user is signed in. The five small CSS files block rendering. This is the cost of the approved no-build-step stack, and it is acceptable for a school demonstration. A bundler would help, but it is a new tool and needs approval.
 - **Unminified / unused JavaScript:** there is no build step by design (approved stack: plain HTML, CSS and JS).
-- **Back/forward cache:** HTML is sent with `Cache-Control: no-store` on purpose, so a signed-out user pressing Back never sees a cached private page. This is a security choice.
+- **Back/forward cache:** this audit failed only because the local dev server sent `Cache-Control: no-store`. *Correction made in Phase 12:* Netlify does not send `no-store`, so the earlier claim that this was "on purpose" was wrong for the live site. Since Phase 12:
+  - the dev server copies Netlify's caching;
+  - every page reloads itself when the browser restores it from the back/forward cache, so the sign-in checks always run again (covered by the sign-out → Back test).
 
 ---
 

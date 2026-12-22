@@ -15,7 +15,9 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-bsems \"node --test --test-concurrency=1 'tests/rules/**/*.test.js'\"",
     "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-bsems \"node --test --test-concurrency=1 'tests/e2e/**/*.test.js'\"",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "qa:weight": "firebase emulators:exec --only auth,firestore --project demo-bsems \"node --test tests/perf/page-weight.test.js\""
+    "qa:weight": "firebase emulators:exec --only auth,firestore --project demo-bsems \"node --test tests/perf/page-weight.test.js\"",
+    "check:config": "node scripts/check-config.mjs",
+    "verify:deploy": "node scripts/verify-deploy.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
