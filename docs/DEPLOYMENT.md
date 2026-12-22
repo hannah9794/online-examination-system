@@ -2,173 +2,262 @@
 
 This guide puts BSEMS online using only free plans:
 - **Firebase Spark**: sign-in and database;
-- **Netlify Free**: the website, at `https://<your-site-name>.netlify.app`;
+- **Netlify Free**: the website;
 - **GitHub Free**: the code.
 
-No billing account, card or paid plan is needed at any step. If any screen asks for one, stop: you are on the wrong option.
+**No card or billing is needed at any step.** If a screen asks for payment, stop and tell Claude.
 
-A few steps need your own Google, GitHub and Netlify sign-ins, so only you can do them. They are marked **You**. Steps marked **Claude** are done in this repository.
+## How to read this guide
 
-| # | Step | Who | Takes |
+Every step has the same four parts:
+
+- **Where:** the website or page to open.
+- **Do:** one action per line, using the exact words on the screen, **in bold**.
+- **You should see:** what the screen shows when the step worked.
+- **If it looks different:** what to do instead. When in doubt, send Claude a screenshot.
+
+Steps marked **You** need your own Google, GitHub or Netlify sign-in. Steps marked **Claude** are done in this repository.
+
+## Progress
+
+| Part | What | Who | Status |
 |---|---|---|---|
-| 1 | Create the Firebase project, turn on email sign-in, create the database | You | 10 min |
-| 2 | Register the web app and send Claude its config (public values) | You → Claude | 5 min |
-| 3 | Check and commit the config; merge the pull request into `main` | Claude, then you | 5 min |
-| 4 | Deploy the Security Rules and indexes from Google Cloud Shell | You | 10 min |
-| 5 | Create the Netlify site from GitHub | You | 5 min |
-| 6 | Allow the Netlify domain in Firebase; set the email link address | You | 5 min |
-| 7 | Create the first administrator | You | 5 min |
-| 8 | Verify the live site (`npm run verify:deploy`) and record the results | Claude | 5 min |
+| A | Create the Firebase project | You | Done |
+| B | Turn on email sign-in | You | Done |
+| C | Create the database | You | Done |
+| D | Send Claude the four config values | You | Done |
+| — | Put the values in the code, check and test them | Claude | Done |
+| E | Merge the pull request into `main` | You | **Next** |
+| F | Deploy the security rules and indexes | You | |
+| G | Create the Netlify website | You | |
+| H | Connect Firebase to the website address | You | |
+| I | Create the first administrator (you) | You | |
+| J | Check the live website | Claude | |
 
 ---
 
-## 1. Firebase project (You)
+## Part E — Merge the pull request (You, about 2 minutes)
 
-1. Go to <https://console.firebase.google.com> and choose **Create a project**.
-2. Name it, for example `bsems-<your-school>`. The project ID shown under the name is permanent.
-3. **Turn Google Analytics off.** BSEMS does not use it.
-4. When the project is ready, check the plan badge says **Spark (no-cost)**. Do not upgrade.
-5. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable** (the first switch only; leave "Email link" off) **→ Save**.
-6. **Build → Firestore Database → Create database.**
-   - Choose a location near Ghana, for example `europe-west1 (Belgium)`. **The location cannot be changed later.**
-   - Choose **Start in production mode**. Everything is locked until step 4 deploys the real rules.
+**Where:** <https://github.com/hannah9794/online-examination-system/pull/1>, signed in to GitHub as the owner.
 
-## 2. Web app config (You → Claude)
+**Do:**
+1. At the top, check the label under the title says **Open** (green).
+2. Click the **Conversation** tab (the first tab, under the title).
+3. Scroll to the **very bottom** of the page.
+4. Find the box that says **This branch has no conflicts with the base branch**.
+5. Click the green **Merge pull request** button.
+6. A text box opens with a second green button. Click **Confirm merge**.
 
-1. Open **Project settings** (the gear icon), then **General → Your apps** and click the web icon `</>`.
-2. Give the app a nickname, such as `BSEMS web`.
-   - **Do not tick Firebase Hosting.** Netlify hosts the site.
-3. Firebase shows a `firebaseConfig` block. Send Claude these four values in the chat:
-   - `apiKey`
-   - `authDomain`
-   - `projectId`
-   - `appId`
+**You should see:**
+- the label at the top changes to **Merged** (purple);
+- the page says **Pull request successfully merged and closed**.
 
-These four values are **public by design**: every visitor's browser downloads them, and the Security Rules protect the data. They are not passwords.
+**If it looks different:**
+- **No Merge button:** check, at the top right, that you are signed in as the repository owner.
+- **A Delete branch button appears:** do **not** click it. Claude still needs the branch.
+- **Anything else:** send Claude a screenshot of the bottom of the page.
 
-**Never send Claude** any of these, now or later:
-- a **service-account key** (a JSON file);
-- a **CI token**;
-- a password.
+---
 
-## 3. Config and `main` (Claude, then You)
+## Part F — Deploy the security rules and indexes (You, about 10 minutes)
 
-**Claude:**
-1. Puts the values in `public/js/config/firebase-config.js`.
-2. Runs `npm run check:config`, which checks their shape.
-3. Runs the full test suites, then commits.
+The rules decide who may read and write what. Until this part is done, the database refuses everything, which is safe but unusable. This part runs in **Google Cloud Shell**: a free command window inside your browser, with nothing to install.
 
-**You:** merge [pull request #1](https://github.com/hannah9794/online-examination-system/pull/1) into `main`:
-1. Click **Ready for review** if it is still a draft.
-2. Click **Merge pull request**.
+**Where:** <https://shell.cloud.google.com>, signed in with the **same Google account** you used for Firebase.
 
-Netlify will deploy from `main`. From then on, `main` changes only when you merge an approved phase.
-
-## 4. Security Rules and indexes (You, in Google Cloud Shell)
-
-There are 20 indexes, so they are deployed with the Firebase command-line tool rather than typed in by hand. Google Cloud Shell runs it in your browser, free, with nothing to install.
-
-1. Open <https://shell.cloud.google.com> while signed in with the same Google account as Firebase, and accept the terms.
-2. Paste these lines one at a time, pressing Enter after each. Replace `YOUR-PROJECT-ID` with the `projectId` from step 2:
-
+**Do:**
+1. If a box about terms of service appears, tick to agree and click **Start Cloud Shell** (or **Continue**).
+2. Wait until you see a black or dark area with a line ending in `$`. This is where you paste commands.
+3. Copy the **first** command below, click in the dark area, paste it (**Ctrl+V**, or right-click then **Paste**) and press **Enter**:
    ```bash
    git clone --depth 1 https://github.com/hannah9794/online-examination-system.git
    ```
+   **You should see:** a few lines ending in `done.`
+4. Paste the **second** command and press **Enter**:
    ```bash
    cd online-examination-system
    ```
+   **You should see:** the line before `$` now ends in `online-examination-system`.
+5. Paste the **third** command and press **Enter**:
    ```bash
    npx -y firebase-tools@16.0.1 login --no-localhost
    ```
-   The login command prints a link. Open it, sign in, copy the code shown and paste it back into Cloud Shell.
+   1. If it asks **Allow Firebase to collect CLI usage information?**, type `n` and press **Enter**.
+   2. It shows a long link. Click it, or copy it into a new browser tab.
+   3. Choose your Google account and click **Allow**.
+   4. The page shows a **code**, a long line of letters and numbers. Click **Copy**.
+   5. Go back to Cloud Shell, paste the code after **Enter authorization code:**, and press **Enter**.
+
+   **You should see:** `Success! Logged in as ...` with your email.
+6. Paste the **fourth** command and press **Enter**:
    ```bash
-   npx -y firebase-tools@16.0.1 deploy --only firestore:rules,firestore:indexes --project YOUR-PROJECT-ID
+   npx -y firebase-tools@16.0.1 deploy --only firestore:rules,firestore:indexes --project bsems-demo
    ```
-3. It should end with `Deploy complete!`.
-4. In the Firebase console, check:
-   - **Firestore → Rules** shows the BSEMS rules, starting with `rules_version = '2';`;
-   - **Firestore → Indexes** lists the composite indexes. They may show "Building" for a few minutes.
+   **You should see:** after a minute or two, `Deploy complete!`.
 
-**Deploy the rules again** every time a later phase says they changed: repeat step 2 with `git pull` instead of `git clone`.
+**Check it worked:**
+1. Open <https://console.firebase.google.com>, then project **bsems-demo**, then **Firestore**.
+2. Click the **Rules** tab. The first line should be `rules_version = '2';`, followed by many BSEMS rules.
+3. Click the **Indexes** tab. You should see a list of about 20 indexes. Some may say **Building** for a few minutes, which is normal.
 
-## 5. Netlify site (You)
-
-1. Sign up or sign in at <https://app.netlify.com> with **GitHub**. The free plan is enough.
-2. **Add new site → Import an existing project → GitHub**, then authorise Netlify for **this repository only**.
-3. Choose `online-examination-system`, then fill in:
-   - **Branch to deploy:** `main`;
-   - **Build command:** leave **empty**;
-   - **Publish directory:** `public`.
-
-   These match `netlify.toml`.
-4. Click **Deploy**.
-5. **Site configuration → Change site name**: choose a name, for example `bsems-<your-school>`. The site is then at `https://bsems-<your-school>.netlify.app`.
-
-HTTPS is automatic on `*.netlify.app`. Nothing else needs to be set: the security headers are in `public/_headers` and the redirects in `public/_redirects`.
-
-## 6. Connect Firebase to the Netlify domain (You)
-
-1. **Firebase → Authentication → Settings → Authorized domains → Add domain**, then enter `bsems-<your-school>.netlify.app`, without `https://`.
-2. **Firebase → Authentication → Templates.** Open **Password reset**, click the pencil icon, then **Customise action URL**. Enter:
-
-   `https://bsems-<your-school>.netlify.app/auth-action.html`
-
-   This applies to all templates. Password-reset and verification emails will then open BSEMS's own page, which follows the school's design and security policy.
-3. **Optional extra protection.** In **Google Cloud console → APIs & Services → Credentials**, open the "Browser key" Firebase created. Under **Application restrictions**, choose **Websites** and add:
-   - `https://bsems-<your-school>.netlify.app/*`
-   - `https://YOUR-PROJECT-ID.firebaseapp.com/*`
-
-   This is free, and stops other websites from using the key. The Security Rules already protect the data either way.
-
-## 7. First administrator (You)
-
-There is deliberately no "first user becomes admin" route.
-
-1. On the live site, choose **Request an account** and register with your own email.
-2. Click the link in the verification email.
-3. **Firebase → Firestore → `users` → your document:** set `role` to `admin` and `status` to `active`. Only project members can do this, because the console bypasses the rules.
-4. Sign in on the live site. The **first-run setup** asks for the school's details and creates the system settings.
-5. Every later teacher and administrator is approved inside BSEMS. Pupils are created by an administrator.
-
-Use **fictional** pupils and teachers for the demonstration (see Phase 13). Do not enter real pupils' records.
-
-## 8. Verify the live site (Claude)
-
-Send Claude the site address. This sandbox can reach only approved hosts, so Claude will ask you to allow that one address (an approval prompt). Claude then runs:
-
-```bash
-npm run verify:deploy -- https://bsems-<your-school>.netlify.app
-```
-
-It needs no account or password. It checks:
-- HTTPS and every security header exactly as written in `public/_headers`;
-- caching;
-- the `/login` redirect and the 404 page;
-- that `_headers` and `_redirects` are not served;
-- the public config on the site;
-- that every public page loads with **no console errors and no CSP violations**;
-- that each portal sends a signed-out visitor to sign in;
-- that **Firebase Auth answers from the live domain**. It tries to sign in with a made-up account under the reserved `.invalid` domain and expects "incorrect".
-
-The output is saved in `docs/qa/deploy-verify.txt`.
-
-**Signing in with your real account** (step 7) is the last acceptance check, and only you can do it: Claude never asks for your password.
+**If it looks different:**
+- **An error with red text:** copy the red lines (or take a screenshot) and send them to Claude.
+- **`Error: Failed to authenticate`:** repeat step 5.
+- **Cloud Shell asks you to choose a project:** ignore it. The commands above name the project themselves.
 
 ---
 
-## Free-plan limits to keep in mind
+## Part G — Create the Netlify website (You, about 5 minutes)
 
+**Where:** <https://app.netlify.com>
+
+**Do:**
+1. Click **Sign up** (or **Log in**), then choose **GitHub**.
+2. If GitHub asks **Authorize Netlify**, click **Authorize Netlify**.
+3. If Netlify asks questions about you or your team, answer anything and choose the **Free** plan if asked. **Never enter card details.**
+4. Click **Add new site** (or **Add new project**), then **Import an existing project**.
+5. Click **GitHub**.
+6. If GitHub asks where to install Netlify:
+   1. choose your account;
+   2. choose **Only select repositories**;
+   3. pick **online-examination-system**;
+   4. click **Install** (or **Save**).
+7. In Netlify's list of repositories, click **online-examination-system**.
+8. Fill in the settings:
+   - **Branch to deploy:** `main`;
+   - **Base directory:** leave empty;
+   - **Build command:** leave **empty**;
+   - **Publish directory:** `public`.
+9. Click **Deploy** (it may say **Deploy online-examination-system**).
+10. Wait about a minute until the status says **Published**.
+11. Change the address:
+    1. click **Site configuration** (or **Project configuration**);
+    2. click **Change site name** (or **Change project name**);
+    3. type `bsems-demo` and click **Save**. If that name is taken, try `bsems-demo-school`.
+
+**You should see:** your address near the top, for example **https://bsems-demo.netlify.app**. Open it, and the BSEMS **Sign in** page should appear.
+
+**Send Claude:** the exact address shown.
+
+**If it looks different:**
+- **The deploy says Failed:** send Claude a screenshot of the deploy log.
+- **The page shows "Not configured yet":** tell Claude.
+- **The page shows "Page not found":** check that the Publish directory in step 8 is `public`.
+
+---
+
+## Part H — Connect Firebase to the website address (You, about 5 minutes)
+
+**Where:** <https://console.firebase.google.com>, then project **bsems-demo**.
+
+In this part, `YOUR-ADDRESS` means your Netlify address **without** `https://`, for example `bsems-demo.netlify.app`.
+
+**Do: allow the website address**
+1. In the left menu, click **Authentication**.
+2. Click the **Settings** tab.
+3. Click **Authorized domains** on the left of that page.
+4. Click **Add domain**.
+5. Type `YOUR-ADDRESS`, for example `bsems-demo.netlify.app`, with no `https://` and no `/` at the end.
+6. Click **Add**.
+
+**You should see:** your address in the list, under `localhost` and `bsems-demo.firebaseapp.com`.
+
+**Do: make password-reset and verification emails open BSEMS**
+1. Still in **Authentication**, click the **Templates** tab.
+2. Click **Password reset** on the left.
+3. Click the **pencil icon ✎** at the top right of the template.
+4. At the bottom, click **Customize action URL**.
+5. Type `https://YOUR-ADDRESS/auth-action.html`, for example `https://bsems-demo.netlify.app/auth-action.html`.
+6. Click **Save**.
+
+**You should see:** the action URL shown under the template. It applies to all the email templates.
+
+**If it looks different:** send Claude a screenshot.
+
+---
+
+## Part I — Create the first administrator (You, about 5 minutes)
+
+There is deliberately no way for a website visitor to make themselves an administrator. You do it once, here in the Firebase console.
+
+**Do: request an account on the live website**
+1. Open your website, for example `https://bsems-demo.netlify.app`.
+2. Click **Request an account**.
+3. Fill in:
+   - **Full name**;
+   - **Email address:** your real email;
+   - **I am a:** choose **Teacher**. You become the administrator in the next section;
+   - **Password** and **Confirm password:** a new password.
+4. Click **Request account**.
+
+   **You should see:** **Request received**.
+5. Open your email inbox and click the **verification link** from Firebase. Check the spam folder if you can't find it.
+
+**Do: make yourself the administrator**
+1. Open <https://console.firebase.google.com>, then **bsems-demo**, then **Firestore**, then the **Data** tab.
+2. Click the **users** collection.
+3. Click the one document in it. Its ID is a long code.
+4. Find the field **role**, which shows `null`:
+   1. click the **pencil icon ✎** beside it;
+   2. change the **type** to **string** and the **value** to `admin`;
+   3. click **Update**.
+5. Find the field **status**, which shows `pending`:
+   1. click the **pencil icon ✎**;
+   2. change the value to `active`;
+   3. click **Update**.
+6. Go back to your website and **sign in** with your email and password.
+
+**You should see:** a **first-run setup** page asking for the school's name and details. Fill it in and save. You are now in the **Administrator** portal.
+
+**If it looks different:**
+- **"Your account is awaiting approval":** check both fields in steps 4 and 5, sign out, and sign in again.
+- **Anything else:** send Claude a screenshot.
+
+Later teachers are approved inside BSEMS, and pupils are created by an administrator. For the demonstration, use **made-up** pupils and teachers, not real ones.
+
+---
+
+## Part J — Check the live website (Claude)
+
+**You:** send Claude your website address, if you haven't already.
+
+**Claude:**
+1. **Asks permission to reach that one address.** This sandbox can only reach approved websites, so you will see an approval prompt. Click **Approve**.
+2. **Runs the checker**, which needs no password:
+   ```bash
+   npm run verify:deploy -- https://bsems-demo.netlify.app
+   ```
+   It checks:
+   - HTTPS and every security header;
+   - that no page shows security-policy or console errors;
+   - that the portals send signed-out visitors to sign in;
+   - that Firebase sign-in answers from the live address.
+3. **Saves the results** in `docs/qa/deploy-verify.txt`.
+
+The last acceptance check is that **you** have signed in on the live website (Part I). Claude never asks for your password.
+
+---
+
+## Reference
+
+**Free-plan limits:**
 - **Firestore (Spark):**
-  - 50,000 reads, 20,000 writes and 20,000 deletes per day;
+  - 50,000 reads, 20,000 writes and 20,000 deletes a day;
   - 1 GiB stored.
 
-  **Admin → Settings → Free-tier usage** estimates an examination's share of these limits and links to the live figures.
-- **Netlify Free:** a monthly bandwidth and build allowance. BSEMS has no build step, and its pages are small (see `docs/QA_REPORT.md`), so a school demonstration stays far inside it.
-- If a daily Firestore limit is reached, requests are refused until the reset at midnight Pacific time (08:00 in Ghana). **Nothing is charged** on Spark.
+  **Admin → Settings → Free-tier usage** estimates an examination's share of these limits. If a daily limit is reached, requests are refused until 08:00 Ghana time, and nothing is charged.
+- **Netlify Free:** a monthly bandwidth allowance. BSEMS pages are small, so a school demonstration stays far inside it.
 
-## Updating the live site later
+**Updating the website later:**
+- Merge an approved pull request into `main` (Part E). Netlify updates the site within a minute or two.
+- If Claude says a phase changed the security rules or indexes, repeat Part F. Use `git pull` in step 3 if the folder is already there, then continue from step 4.
 
-- Merge an approved pull request into `main`, and Netlify redeploys within a minute or two.
-- CSS, JavaScript and HTML are revalidated on every visit, so users get the new version straight away.
-- Fonts and images are cached for a week; their files do not change.
-- If a phase changes `firestore.rules` or `firestore.indexes.json`, repeat step 4.
+**Optional extra protection:**
+1. Open **Google Cloud console**, then **APIs & Services**, then **Credentials**.
+2. Open **Browser key**.
+3. Under **Application restrictions**, choose **Websites** and add:
+   - `https://YOUR-ADDRESS/*`
+   - `https://bsems-demo.firebaseapp.com/*`
+4. Click **Save**.
+
+This is free. Ask Claude before doing it, so it can re-check the website afterwards.
