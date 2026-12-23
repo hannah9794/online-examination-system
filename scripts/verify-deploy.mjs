@@ -9,6 +9,7 @@
 //     not exist must come back as "incorrect", proving the API key, CSP and network path work.
 //
 // Usage:  npm run verify:deploy -- https://<site-name>.netlify.app
+//         (behind an HTTPS proxy, run with NODE_USE_ENV_PROXY=1 so Node's fetch uses it)
 // Options: --local-sdk  serve the Firebase SDK from node_modules (byte-identical to the CDN),
 //                       for networks that block www.gstatic.com.
 //          --local      testing this script against the local dev server (http, emulators).
@@ -77,7 +78,9 @@ export async function verifyDeployment(baseUrl, { local = false, localSdk = fals
   }
 
   // ---- real browser
-  const browser = await loadPlaywright().chromium.launch();
+  // Behind an HTTPS proxy (as in some sandboxes), Chromium must be told about it explicitly.
+  const proxy = !local && (process.env.HTTPS_PROXY || process.env.https_proxy);
+  const browser = await loadPlaywright().chromium.launch(proxy ? { proxy: { server: proxy } } : {});
   try {
     const context = await browser.newContext();
     if (localSdk) await routeFirebaseSdk(context);

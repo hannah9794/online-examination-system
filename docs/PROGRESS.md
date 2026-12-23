@@ -15,7 +15,7 @@ This log separates what is **completed and verified**, what is **pending**, and 
 | 9. Examination engine | Completed in the emulator — approved by the project owner |
 | 10. Marking and results | Completed in the emulator — approved by the project owner |
 | 11. Integration and quality assurance | Completed in the emulator — approved by the project owner (see `docs/QA_REPORT.md`) |
-| 12. Netlify deployment | In progress — site prepared and deployment tools ready; waiting for the owner's Firebase and Netlify steps (see `docs/DEPLOYMENT.md`) |
+| 12. Netlify deployment | In progress — live at https://bsems-demo.netlify.app; first administrator and live verification still to do (see `docs/DEPLOYMENT.md`) |
 | 13. Live testing | Not started |
 | 14. Academic technical documentation | Not started |
 
@@ -918,6 +918,40 @@ These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYM
 7. Create the first administrator.
 
 **Then Claude** runs `verify:deploy` against the live address. Claude will ask you to allow that one host for this sandbox, then save the output in `docs/qa/deploy-verify.txt`.
+
+### Where we stopped (paused by the owner)
+
+| Step | Status |
+|---|---|
+| Merge into `main` (pull request #1) | Done |
+| Security rules and 20 indexes deployed to `bsems-demo` (from Google Cloud Shell) | Done; checked in the console (rules live, indexes enabled) |
+| Netlify site from `main`, made public | Done: **https://bsems-demo.netlify.app** (Netlify's preview shows the BSEMS sign-in page) |
+| Authorised domain `bsems-demo.netlify.app` in Firebase Auth | Done |
+| Custom email action URL (`/auth-action.html`) | **Not set.** The console showed "An error occurred updating action URL" twice, even with the domain authorised. Emails use Firebase's standard handler page, which works. This is cosmetic; retry later. |
+| Email template sender name | Set to "BSEMS" |
+| First administrator (Part I) | Done: the admin portal and first-run setup opened on the live site |
+| `verify:deploy` against the live site (Part J) | To do. Needs the owner to approve this sandbox reaching `bsems-demo.netlify.app` |
+
+### First live check (Part J, first run)
+
+`npm run verify:deploy` reached the live site through a dedicated sandbox environment. It allows only `bsems-demo.netlify.app` and Firebase's three sign-in and database hosts, and the owner approved it.
+
+**36 of 46 checks passed:**
+- HTTPS and every security header;
+- caching, the redirect and the 404 page;
+- the config on the site;
+- portal guards;
+- a real Firebase Auth round trip.
+
+**10 checks failed, all for the same reason.** On the free plan, Netlify adds a "Hosted on Netlify" badge script to every page (`/.netlify/scripts/hud`). The badge builds itself from one inline `<script>` and one inline `<style>`, which our policy blocked, so each page logged two CSP errors. Netlify's own code states that the badge is part of the free plan and cannot be hidden.
+
+**Owner decision: allow the badge.**
+- The CSP now allows exactly those two inline blocks, by sha256 hash. Nothing else changes: still no `unsafe-inline`, and any other inline code, including a changed badge, is still blocked and reported by `verify:deploy`.
+- **Tested locally** by injecting the same tag and script into the local copy: the badge renders on the sign-in page, a portal and the exam room, with no badge-related errors.
+- **Tests after the change:** unit **101 / 101**, end-to-end **112 / 112**, secret scan passed.
+- **Takes effect on the live site** once this branch is merged into `main`. `verify:deploy` is then run again.
+
+The owner has also completed **Part I**: the first administrator (Atiah Hannah) was created on the live site through Request an account and email verification, then promoted in the console. The first-run setup page appeared.
 
 ### Acceptance (not yet met — needs the live site)
 

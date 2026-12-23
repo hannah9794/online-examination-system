@@ -23,9 +23,13 @@ test('CSP forbids inline/eval code, plugins and framing', () => {
   assert.deepEqual(csp.get('base-uri'), ["'self'"]);
 });
 
-test('CSP allows only self plus the Firebase SDK CDN for scripts', () => {
-  assert.deepEqual(csp.get('script-src'), ["'self'", 'https://www.gstatic.com']);
-  assert.deepEqual(csp.get('style-src'), ["'self'"]);
+// The only inline code allowed is Netlify's free-plan badge, by exact hash (owner decision, Phase 12).
+const NETLIFY_BADGE_SCRIPT = "'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='";
+const NETLIFY_BADGE_STYLE = "'sha256-/iP+tFDSqtGv/xGd1oX7Kj4gA29Glm9fGZVwkDDmXEk='";
+
+test('CSP allows only self, the Firebase SDK CDN and the Netlify badge hash for scripts', () => {
+  assert.deepEqual(csp.get('script-src'), ["'self'", 'https://www.gstatic.com', NETLIFY_BADGE_SCRIPT]);
+  assert.deepEqual(csp.get('style-src'), ["'self'", NETLIFY_BADGE_STYLE]);
 });
 
 test('CSP allows the Firebase Auth and Firestore endpoints', () => {
