@@ -946,10 +946,20 @@ These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYM
 **10 checks failed, all for the same reason.** On the free plan, Netlify adds a "Hosted on Netlify" badge script to every page (`/.netlify/scripts/hud`). The badge builds itself from one inline `<script>` and one inline `<style>`, which our policy blocked, so each page logged two CSP errors. Netlify's own code states that the badge is part of the free plan and cannot be hidden.
 
 **Owner decision: allow the badge.**
-- The CSP now allows exactly those two inline blocks, by sha256 hash. Nothing else changes: still no `unsafe-inline`, and any other inline code, including a changed badge, is still blocked and reported by `verify:deploy`.
-- **Tested locally** by injecting the same tag and script into the local copy: the badge renders on the sign-in page, a portal and the exam room, with no badge-related errors.
-- **Tests after the change:** unit **101 / 101**, end-to-end **112 / 112**, secret scan passed.
-- **Takes effect on the live site** once this branch is merged into `main`. `verify:deploy` is then run again.
+
+**First attempt (merged in PR #2): allow both blocks by sha256 hash. It did not hold.**
+- `verify:deploy` then passed 46/46, but only because it tested one screen size (1280×720).
+- A follow-up check found the badge's `<style>` changes with the screen size: 1280, 768 and 360 pixels wide each gave a different hash.
+- On other sizes the badge's script ran but its styles were blocked. On phones, the badge's unstyled text then spilled over the Sign in button.
+
+**Second fix (owner decision): `style-src 'self' 'unsafe-inline'`.**
+- The badge's script stays pinned by its hash, which is the same at every size. Inline scripts remain forbidden.
+- A hash in `style-src` would make browsers ignore `'unsafe-inline'`, so the style hash was removed.
+- A new unit test keeps BSEMS's own HTML free of `<style>` blocks, `style=""` attributes and inline scripts, so the relaxation only serves the badge. BSEMS never inserts user-supplied text as HTML.
+- **Previewed on the live site** by rewriting the policy in the test browser only: a neat "Powered by Netlify" button in the corner, and no console errors at desktop, tablet and phone sizes.
+- `verify:deploy` now checks every public page at both desktop and phone size, and waits for the badge. Against the live site as it stood (hash-only policy), it correctly failed the six phone-size pages, plus the expected header mismatch, because the site doesn't have the new policy yet.
+- **Tests:** unit **102 / 102**, end-to-end **112 / 112**, secret scan passed.
+- **Takes effect** once this branch is merged into `main`. `verify:deploy` is then run again.
 
 The owner has also completed **Part I**: the first administrator (Atiah Hannah) was created on the live site through Request an account and email verification, then promoted in the console. The first-run setup page appeared.
 

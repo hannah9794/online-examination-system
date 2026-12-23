@@ -91,16 +91,25 @@ export async function verifyDeployment(baseUrl, { local = false, localSdk = fals
     await page.addInitScript(() => {
       document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`));
     });
+    // Netlify adds its badge after load, and the badge's inline styles differ with screen size,
+    // so every public page is checked at a desktop and a phone size, with time for the badge to appear.
+    const SIZES = [['desktop', { width: 1280, height: 720 }], ['phone', { width: 360, height: 740 }]];
 
     for (const path of PUBLIC_PAGES) {
-      errors = [];
-      await page.goto(base + path);
-      await page.locator('h1').first().waitFor();
-      await page.waitForTimeout(1500); // let the SDK start and any late request finish
-      const notConfigured = await page.getByText(/not (yet )?(been )?(set up|configured)/i).count();
-      check(`${path}: no console errors or CSP violations`, errors.length === 0, errors.join(' | '));
-      if (!local) check(`${path}: connected to Firebase (not the "not configured" notice)`, notConfigured === 0);
+      for (const [label, size] of SIZES) {
+        errors = [];
+        await page.setViewportSize(size);
+        await page.goto(base + path);
+        await page.locator('h1').first().waitFor();
+        await page.waitForTimeout(local ? 1500 : 4000); // let the SDK start, the badge load, and late requests finish
+        check(`${path} (${label}): no console errors or CSP violations`, errors.length === 0, errors.join(' | '));
+        if (label === 'desktop' && !local) {
+          const notConfigured = await page.getByText(/not (yet )?(been )?(set up|configured)/i).count();
+          check(`${path}: connected to Firebase (not the "not configured" notice)`, notConfigured === 0);
+        }
+      }
     }
+    await page.setViewportSize(SIZES[0][1]);
 
     for (const path of PORTALS) {
       errors = [];
