@@ -182,6 +182,12 @@ export function assignmentsRoute(ctx) {
       const teacherOf = (a) => staff.get(a.teacherUid) ?? { id: a.teacherUid, displayName: a.teacherUid };
 
       async function add() {
+        if (!staff.size) { // the list may still be loading
+          const [st, c, sub] = await Promise.all([listStaff(), getAll('classes'), getAll('subjects')]);
+          staff = new Map(st.map((x) => [x.id, x]));
+          classes = new Map(c.map((x) => [x.id, x]));
+          subjects = new Map(sub.map((x) => [x.id, x]));
+        }
         const teachers = [...staff.values()].filter((t) => t.role === 'teacher' && t.status === 'active').sort((a, b) => a.displayName.localeCompare(b.displayName));
         const f = {
           teacher: field({ name: 'teacher', label: 'Teacher', type: 'select', placeholder: 'Select…', options: teachers.map((t) => ({ value: t.id, label: t.displayName })), validators: [required('Teacher')] }),

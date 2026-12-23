@@ -77,6 +77,7 @@ export function classesRoute(ctx) {
 
       async function edit(c) {
         const system = await getSystem();
+        if (!staff.length) staff = await listStaff(); // the list may still be loading
         const teachers = staff.filter((s) => s.role === 'teacher' && s.status === 'active').sort((a, b) => a.displayName.localeCompare(b.displayName));
         const f = {
           id: idField('Class ID', c?.id, 'Short and permanent, e.g. b6a. It cannot be changed later.'),
@@ -274,6 +275,7 @@ export function termsRoute(ctx) {
       });
 
       async function edit(t) {
+        system ??= await getSystem(); // the list may still be loading: still default to the current year
         const f = {
           id: idField('Term ID', t?.id, 'e.g. t2027-1'),
           yearId: field({ name: 'yearId', label: 'Academic year', type: 'select', value: t?.yearId ?? system?.currentYearId ?? '', placeholder: 'Select…', options: await yearOptions(), validators: [required('Academic year')] }),
