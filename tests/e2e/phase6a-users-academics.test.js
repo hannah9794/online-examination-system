@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { doc, setDoc, updateDoc, collection, getDocs, query, where, Timestamp } from 'firebase/firestore';
-import { startE2E, inPage, axeViolations, row, PASSWORD } from '../helpers/e2e.js';
+import { startE2E, inPage, axeViolations, row, PASSWORD, AUTH, PROJECT } from '../helpers/e2e.js';
 
 let E;
 before(async () => { E = await startE2E(); });
@@ -276,6 +276,15 @@ test('teachers: add a teacher with a temporary password, edit, suspend and react
   await page.getByRole('button', { name: 'Suspend Yaw Asare' }).waitFor();
   const actions = await auditActions('demo-teacher-3');
   for (const a of ['user.update', 'user.suspend', 'user.reactivate']) assert.ok(actions.includes(a), a);
+
+  // Reset password: Firebase emails the teacher a link (the Auth emulator records it).
+  const before = (await (await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`)).json()).oobCodes ?? [];
+  await page.getByRole('button', { name: 'Reset password Yaw Asare' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
+  await page.getByText(/^Reset link sent to /).waitFor();
+  const after = (await (await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`)).json()).oobCodes ?? [];
+  const sent = after.filter((c) => c.requestType === 'PASSWORD_RESET').length - before.filter((c) => c.requestType === 'PASSWORD_RESET').length;
+  assert.equal(sent, 1, 'one password reset email');
   await context.close();
 });
 

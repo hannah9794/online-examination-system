@@ -347,6 +347,8 @@ fieldset.field.choice-group, .dialog fieldset.field { border: 0; padding: 0; }
 
 /* ---------------------------------------------------------------- exam room (Phase 9) */
 .exam-page { background: var(--c-bg); min-height: 100vh; }
+/* Room below the last control, so Netlify's fixed "Powered by Netlify" badge (free plan) never covers it. */
+.exam-page { padding-bottom: 4.5rem; }
 .exam-bar { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3);
   min-height: var(--topbar-h); padding: var(--sp-2) var(--sp-4); background: var(--c-primary); color: #fff; }
 .exam-bar__title { display: flex; align-items: baseline; gap: var(--sp-3); min-width: 0; }

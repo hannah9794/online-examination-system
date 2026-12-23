@@ -1,6 +1,7 @@
 // Users › Students and Users › Teachers.
 import { h } from '../../../core/dom.js';
-import { db } from '../../../core/firebase.js';
+import { db, auth } from '../../../core/firebase.js';
+import { sendPasswordResetEmail } from '../../../core/sdk/auth.js';
 import { collection, getDocs, query, where } from '../../../core/sdk/firestore.js';
 import { required, maxLength, email, phone, pattern } from '../../../core/validate.js';
 import { formatDateTime, ROLE_LABELS } from '../../../core/format.js';
@@ -188,6 +189,7 @@ export function teachersRoute(ctx) {
           { key: 'lastLoginAt', label: 'Last sign-in', sortable: true, sortValue: (u) => u.lastLoginAt?.toMillis?.() ?? 0, render: (u) => (u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'Never') },
           { key: 'actions', label: 'Actions', align: 'actions', render: (u) => (u.id === ctx.profile.id ? h('span', { class: 'text-sm text-muted' }, 'Use Settings › Profile') : rowActions(
             rowButton('Edit', u.displayName, () => edit(u), { iconName: 'edit' }),
+            u.status === 'active' && rowButton('Reset password', u.displayName, () => resetPassword(u), { iconName: 'key' }),
             u.status === 'active' && rowButton('Suspend', u.displayName, () => suspend(u)),
             u.status === 'suspended' && rowButton('Reactivate', u.displayName, () => reactivate(u)))) },
         ],
@@ -223,6 +225,18 @@ export function teachersRoute(ctx) {
           onSubmit: async (v) => { await updateStaff(ctx.profile, u, v); return true; },
         });
         if (ok) { toast.success('Profile updated.'); list.reload(); }
+      }
+
+      // Free-plan way to help staff who lost or never received their password: Firebase emails them
+      // a link to choose a new one. (Setting someone else's password needs a paid server feature.)
+      async function resetPassword(u) {
+        await confirmThen({
+          title: `Send ${u.displayName} a password reset link?`,
+          message: `BSEMS emails a link to ${u.email}. They open it and choose a new password. This only helps if that address is a real mailbox they can read.`,
+          confirmLabel: 'Send link',
+          run: () => sendPasswordResetEmail(auth, u.email),
+          success: `Reset link sent to ${u.email}.`,
+        });
       }
 
       async function suspend(u) {
