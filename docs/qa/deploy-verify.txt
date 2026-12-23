@@ -1,0 +1,54 @@
+# Live deployment check — npm run verify:deploy
+# Site: https://bsems-demo.netlify.app (deployed from main @ 88bd5ba)
+# Run: 2026-12-23T06:50:55Z, command: NODE_USE_ENV_PROXY=1 node scripts/verify-deploy.mjs https://bsems-demo.netlify.app --local-sdk
+# --local-sdk: this sandbox cannot reach www.gstatic.com, so the Firebase SDK (byte-identical npm copy) was served from node_modules; every other request went to the live site and to Firebase.
+# No account or password was used. The sign-in check uses a fictional address under the reserved .invalid domain.
+
+PASS  Site is served over HTTPS
+PASS  / loads
+PASS  / has every security header from _headers
+PASS  /register.html loads
+PASS  /register.html has every security header from _headers
+PASS  /forgot-password.html loads
+PASS  /forgot-password.html has every security header from _headers
+PASS  /pending.html loads
+PASS  /pending.html has every security header from _headers
+PASS  /change-password.html loads
+PASS  /change-password.html has every security header from _headers
+PASS  /auth-action.html loads
+PASS  /auth-action.html has every security header from _headers
+PASS  /admin/index.html loads
+PASS  /admin/index.html has every security header from _headers
+PASS  Font is cached for a week
+PASS  /assets/css/components.css is revalidated on every visit
+PASS  /js/core/session.js is revalidated on every visit
+PASS  / is revalidated on every visit
+PASS  /login redirects to the sign-in page
+PASS  Unknown addresses show the 404 page
+PASS  /_headers is not served
+PASS  /_redirects is not served
+PASS  Firebase config on the site is filled in
+PASS  /: no console errors or CSP violations
+PASS  /: connected to Firebase (not the "not configured" notice)
+PASS  /register.html: no console errors or CSP violations
+PASS  /register.html: connected to Firebase (not the "not configured" notice)
+PASS  /forgot-password.html: no console errors or CSP violations
+PASS  /forgot-password.html: connected to Firebase (not the "not configured" notice)
+PASS  /pending.html: no console errors or CSP violations
+PASS  /pending.html: connected to Firebase (not the "not configured" notice)
+PASS  /change-password.html: no console errors or CSP violations
+PASS  /change-password.html: connected to Firebase (not the "not configured" notice)
+PASS  /auth-action.html: no console errors or CSP violations
+PASS  /auth-action.html: connected to Firebase (not the "not configured" notice)
+PASS  /admin/ sends a signed-out visitor to sign in
+PASS  /admin/: no console errors or CSP violations
+PASS  /teacher/ sends a signed-out visitor to sign in
+PASS  /teacher/: no console errors or CSP violations
+PASS  /student/ sends a signed-out visitor to sign in
+PASS  /student/: no console errors or CSP violations
+PASS  /student/exam.html sends a signed-out visitor to sign in
+PASS  /student/exam.html: no console errors or CSP violations
+PASS  Firebase Auth answers from this domain
+PASS  Sign-in page shows the friendly "incorrect" message
+
+46 passed, 0 failed — https://bsems-demo.netlify.app
