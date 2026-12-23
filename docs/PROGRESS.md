@@ -963,15 +963,21 @@ These steps need your own Google, GitHub and Netlify sign-ins; see `docs/DEPLOYM
 
 The owner has also completed **Part I**: the first administrator (Atiah Hannah) was created on the live site through Request an account and email verification, then promoted in the console. The first-run setup page appeared.
 
-### Acceptance (not yet met — needs the live site)
+### Acceptance — met on the live site
 
-| Criterion | How it will be checked | Status |
+Evidence:
+- final `verify:deploy` run: **52 / 52 passed** ([docs/qa/deploy-verify.txt](qa/deploy-verify.txt));
+- live screenshots: [desktop](qa/phase12/live-signin-desktop.png), [phone](qa/phase12/live-signin-phone.png).
+
+| Criterion | How it was checked | Status |
 |---|---|---|
-| Site loads over HTTPS | `verify:deploy` | Pending the live site |
-| CSP shows no violations in the console | `verify:deploy`: every public page, with a CSP-violation listener | Pending the live site (passes locally) |
-| Login works on the live domain | `verify:deploy` proves Firebase Auth answers; then you sign in with your own account | Pending the live site |
+| Site loads over HTTPS | `verify:deploy`: HTTPS, HSTS and every security header, on every page | **Met** |
+| CSP shows no violations in the console | `verify:deploy`: every public page at desktop and phone size, with a CSP-violation listener and time for Netlify's badge to load | **Met** |
+| Login works on the live domain | `verify:deploy`: a real Firebase Auth round trip from the live domain. The owner then signed in to the live site with their own administrator account, which opened the admin portal and first-run setup | **Met** |
 
 ### Known issues / notes
 
 - **`styleguide.html` will be public.** It is the component reference page and holds no data.
-- **The live domain cannot be reached from this sandbox until you allow it.** This is a network-policy approval prompt, and it covers only that one host.
+- **Live checks from this sandbox:** they run in a separate sandbox environment the owner approved. It allows only `bsems-demo.netlify.app` and Firebase's sign-in and database hosts.
+- **Netlify badge:** Netlify adds a "Powered by Netlify" badge on the free plan. The CSP allows the badge's one inline script, pinned by hash, and inline styles. BSEMS's own pages stay free of inline code, which a unit test enforces.
+- **Email links still use Firebase's default page:** the custom action URL would not save. This is cosmetic and can be retried later.
