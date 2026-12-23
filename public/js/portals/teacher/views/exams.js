@@ -202,6 +202,16 @@ export function examBuilderRoute(ctx) {
       const summary = h('div', { class: 'summary-bar', role: 'status', 'aria-live': 'polite' });
       const stemOf = (q) => (q.stem.length > 110 ? `${q.stem.slice(0, 110)}…` : q.stem);
 
+      // One sentence (in one cell of the list row), and honest when every ready question is already added.
+      function emptyPoolText(subjectId, level, filtered, ids) {
+        const where = `${S.subjectName(subjectId)}, Basic ${level}`;
+        if (filtered) return `No ready questions for ${where} match this search.`;
+        const ready = bank.filter((q) => q.subjectId === subjectId && q.level === level && q.status === 'ready');
+        return ready.length && ready.every((q) => ids.has(q.id))
+          ? `Every ready question for ${where} is already in this examination.`
+          : `No ready questions for ${where}.`;
+      }
+
       function drawQuestions() {
         const { subjectId, level } = current();
         const term = search.value.trim().toLowerCase();
@@ -212,8 +222,8 @@ export function examBuilderRoute(ctx) {
           h('span', { class: 'text-muted' }, plural(q.marks, 'mark')),
           h('span', {}, stemOf(q), h('span', { class: 'table__secondary' }, [QUESTION_TYPES[q.type], q.topic, q.mediaId ? 'picture' : null].filter(Boolean).join(' · '))),
           h('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `Add: ${stemOf(q)}`, onclick: () => { picked.push(q); drawQuestions(); } }, 'Add')))
-          : h('li', { class: 'text-muted' }, `No ready questions for ${S.subjectName(subjectId)}, Basic ${level}${term || typeFilter.value ? ' match this search' : ''}. `,
-            h('a', { href: '#/exams/questions/new' }, 'Write a question'), '.'));
+          : h('li', { class: 'text-muted' }, h('span', {}, emptyPoolText(subjectId, level, Boolean(term || typeFilter.value), ids), ' ',
+            h('a', { href: '#/exams/questions/new' }, 'Write a question'), '.')));
         render(pickedList, picked.map((q, i) => h('li', {},
           h('span', {}, stemOf(q), h('span', { class: 'table__secondary' }, `${QUESTION_TYPES[q.type]} · ${plural(q.marks, 'mark')}${q.status !== 'ready' ? ' · not ready' : ''}`)),
           h('span', { class: 'cluster' },
